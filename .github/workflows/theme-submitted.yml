@@ -37,9 +37,11 @@ jobs:
 
       - name: Download .mrt file
         if: steps.find-mrt.outputs.mrt_url != ''
+        env:
+          MRT_URL: ${{ steps.find-mrt.outputs.mrt_url }}
         run: |
           mkdir -p /tmp/theme-work
-          curl -sL -o /tmp/theme-work/submission.mrt "${{ steps.find-mrt.outputs.mrt_url }}"
+          curl -fsSL --max-filesize 33554432 -o /tmp/theme-work/submission.mrt "$MRT_URL"
 
       - name: Extract theme info
         if: steps.find-mrt.outputs.mrt_url != ''

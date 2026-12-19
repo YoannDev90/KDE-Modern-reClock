@@ -30,9 +30,11 @@ jobs:
 
       - name: Download .mrt
         if: steps.find-mrt.outputs.mrt_url != ''
+        env:
+          MRT_URL: ${{ steps.find-mrt.outputs.mrt_url }}
         run: |
           mkdir -p /tmp/theme-work
-          curl -sL -o /tmp/theme-work/theme.mrt "${{ steps.find-mrt.outputs.mrt_url }}"
+          curl -fsSL --max-filesize 33554432 -o /tmp/theme-work/theme.mrt "$MRT_URL"
 
       - name: Extract theme info
         if: steps.find-mrt.outputs.mrt_url != ''
@@ -122,7 +124,7 @@ jobs:
         if: steps.find-mrt.outputs.mrt_url != ''
         run: |
           python3 << 'PYEOF'
-          import json, re, os
+          import html, json, re, os
 
           index_path = "community_themes/themes.json"
           readme_path = "README.md"
@@ -138,13 +140,16 @@ jobs:
               print("No themes, skipping README update")
               exit(0)
 
+          def esc(value):
+              return html.escape(str(value), quote=True)
+
           rows = []
           for i in range(0, len(themes), 2):
               t1 = themes[i]
-              img1 = f'<a href="{t1["mrt_url"]}"><img src="{t1["preview_url"]}" width="300" alt="{t1["name"]}"></a>'
+              img1 = f'<a href="{esc(t1["mrt_url"])}"><img src="{esc(t1["preview_url"])}" width="300" alt="{esc(t1["name"])}"></a>'
               if i + 1 < len(themes):
                   t2 = themes[i + 1]
-                  img2 = f'<a href="{t2["mrt_url"]}"><img src="{t2["preview_url"]}" width="300" alt="{t2["name"]}"></a>'
+                  img2 = f'<a href="{esc(t2["mrt_url"])}"><img src="{esc(t2["preview_url"])}" width="300" alt="{esc(t2["name"])}"></a>'
                   rows.append(f"{img1} | {img2}")
               else:
                   rows.append(img1)
@@ -167,47 +172,56 @@ jobs:
           print(f"README updated with {len(themes)} theme(s)")
           PYEOF
 
+      # Theme metadata comes from an untrusted .mrt attachment. Never inline it
+      # with ${{ }} inside run: — that is shell injection. Pass it via env and
+      # let bash expand it as data.
       - name: Commit changes
         if: steps.find-mrt.outputs.mrt_url != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ steps.paths.outputs.branch }}
+          THEME_NAME: ${{ steps.paths.outputs.name }}
+          THEME_AUTHOR: ${{ steps.paths.outputs.author }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
-          BRANCH="${{ steps.paths.outputs.branch }}"
           git checkout -b "$BRANCH"
           git add community_themes/ README.md
-          git commit -m "feat: add community theme ${{ steps.paths.outputs.name }} by ${{ steps.paths.outputs.author }}"
+          git commit -m "feat: add community theme ${THEME_NAME} by ${THEME_AUTHOR}"
 
       - name: Push branch
         if: steps.find-mrt.outputs.mrt_url != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ steps.paths.outputs.branch }}
         run: |
-          git push origin "${{ steps.paths.outputs.branch }}"
+          git push origin "$BRANCH"
 
       - name: Create PR
         if: steps.find-mrt.outputs.mrt_url != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUM: ${{ github.event.issue.number }}
+          BRANCH: ${{ steps.paths.outputs.branch }}
+          THEME_NAME: ${{ steps.paths.outputs.name }}
+          THEME_AUTHOR: ${{ steps.paths.outputs.author }}
+          THEME_VERSION: ${{ steps.paths.outputs.version }}
         run: |
-          ISSUE_NUM=${{ github.event.issue.number }}
-
           cat > /tmp/pr-body.md << BODYEOF
           Closes #${ISSUE_NUM}
 
-          **Theme:** ${{ steps.paths.outputs.name }}
-          **Author:** ${{ steps.paths.outputs.author }}
-          **Version:** ${{ steps.paths.outputs.version }}
+          **Theme:** ${THEME_NAME}
+          **Author:** ${THEME_AUTHOR}
+          **Version:** ${THEME_VERSION}
 
           This PR was automatically generated after the theme was approved.
           BODYEOF
 
           PR_URL=$(gh pr create \
             --base main \
-            --head "${{ steps.paths.outputs.branch }}" \
-            --title "Add community theme: ${{ steps.paths.outputs.name }}" \
+            --head "$BRANCH" \
+            --title "Add community theme: ${THEME_NAME}" \
             --body-file /tmp/pr-body.md)
           echo "pr_url=$PR_URL"
           gh pr merge --auto --squash "$PR_URL"
