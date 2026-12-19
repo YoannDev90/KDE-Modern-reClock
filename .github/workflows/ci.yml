@@ -173,10 +173,14 @@ jobs:
           echo "" >> "$LOG"
           echo "--- [4/10] Checking version consistency ---" | tee -a "$LOG"
           META_VER=$(python3 -c "import json; print(json.load(open('metadata.json'))['KPlugin']['Version'])")
-          CMAKE_VER=$(grep -oP 'project\(modernreclock\s+VERSION\s+\K[0-9]+\.[0-9]+\.[0-9]+' CMakeLists.txt)
+          # CMakeLists.txt derives the version from metadata.json; check the
+          # derived value instead of a second hardcoded copy.
+          cmake -S . -B /tmp/version-check -DCMAKE_BUILD_TYPE=Release > /dev/null
+          CMAKE_VER=$(grep -oP '^CMAKE_PROJECT_VERSION:STATIC=\K.*' /tmp/version-check/CMakeCache.txt || true)
+          rm -rf /tmp/version-check
           echo "  metadata.json: $META_VER" | tee -a "$LOG"
-          echo "  CMakeLists.txt: $CMAKE_VER" | tee -a "$LOG"
-          if [ "$META_VER" != "$CMAKE_VER" ]; then
+          echo "  CMake project: $CMAKE_VER" | tee -a "$LOG"
+          if [ -z "$CMAKE_VER" ] || [ "$META_VER" != "$CMAKE_VER" ]; then
             echo "RESULT=FAIL" >> "$LOG"
             echo "✗ VERSION MISMATCH" | tee -a "$LOG"
             exit 1
@@ -192,7 +196,7 @@ jobs:
           echo "--- [5/10] Checking encoding & line endings ---" | tee -a "$LOG"
           CRLF_COUNT=0
           while IFS= read -r -d '' f; do
-            if file "$f" | grep -q "CRLF"; then
+            if LC_ALL=C grep -qU $'\r' "$f"; then
               echo "  ✗ CRLF: $f" | tee -a "$LOG"
               CRLF_COUNT=$((CRLF_COUNT + 1))
             fi
