@@ -3,6 +3,15 @@ set -e
 
 REPO_URL="https://github.com/YoannDev90/KDE-Modern-reClock"
 
+# The distro scripts use bash-only features ([[ ]], BASH_SOURCE); dash would
+# fail with "source: not found" halfway through.
+if [ -z "${BASH_VERSION:-}" ]; then
+    echo "This installer must run under bash. Use:" >&2
+    echo "  bash -c \"\$(curl -fsSL ${REPO_URL}/releases/latest/download/install-dist.sh)\"" >&2
+    echo "or download it and run: bash install-dist.sh" >&2
+    exit 1
+fi
+
 # ---- Detect distro ----
 detect_distro() {
     local id id_like

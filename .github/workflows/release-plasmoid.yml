@@ -190,7 +190,7 @@ jobs:
 
             #### Quick install (recommended)
             ```bash
-            sh -c "$(curl -fsSL https://github.com/YoannDev90/KDE-Modern-reClock/releases/download/v${{ steps.get_version.outputs.version }}/install-dist.sh)"
+            bash -c "$(curl -fsSL https://github.com/YoannDev90/KDE-Modern-reClock/releases/download/v${{ steps.get_version.outputs.version }}/install-dist.sh)"
             ```
 
             #### Manual install

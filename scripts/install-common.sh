@@ -46,7 +46,7 @@ detect_build_deps() {
     command -v cmake &>/dev/null && HAS_CMAKE=true
 
     # Qt6 via pkg-config
-    pkg-config --exists Qt6Core Qt6Qml Qt6Gui Qt6Quick Qt6Network Qt6DBus 2>/dev/null && HAS_QT6=true
+    pkg-config --exists Qt6Core Qt6Qml Qt6Gui Qt6Quick Qt6Network Qt6DBus Qt6Concurrent 2>/dev/null && HAS_QT6=true
 
     # moc (Qt meta-object compiler) — search common Qt6 paths
     for moc_path in \
@@ -154,8 +154,8 @@ try_direct_compile() {
 
     # Qt6 flags
     local qt6_cflags qt6_libs fc_cflags fc_libs
-    qt6_cflags=$(pkg-config --cflags Qt6Core Qt6Qml Qt6Gui Qt6Quick Qt6Network Qt6DBus 2>/dev/null)
-    qt6_libs=$(pkg-config --libs Qt6Core Qt6Qml Qt6Gui Qt6Quick Qt6Network Qt6DBus 2>/dev/null)
+    qt6_cflags=$(pkg-config --cflags Qt6Core Qt6Qml Qt6Gui Qt6Quick Qt6Network Qt6DBus Qt6Concurrent 2>/dev/null)
+    qt6_libs=$(pkg-config --libs Qt6Core Qt6Qml Qt6Gui Qt6Quick Qt6Network Qt6DBus Qt6Concurrent 2>/dev/null)
     fc_cflags=$(pkg-config --cflags fontconfig 2>/dev/null)
     fc_libs=$(pkg-config --libs fontconfig 2>/dev/null)
 
@@ -165,12 +165,16 @@ try_direct_compile() {
     $MOC src/thememanager.h -o build/moc_thememanager.cpp
     $MOC src/timezonehelper.h -o build/moc_timezonehelper.cpp
     $MOC src/wallpaperhelper.h -o build/moc_wallpaperhelper.cpp
+    $MOC src/clockmodel.h -o build/moc_clockmodel.cpp
+    $MOC src/fonthelper.h -o build/moc_fonthelper.cpp
     # plugin.cpp has inline Q_OBJECT class, needs #include "plugin.moc"
     $MOC src/plugin.cpp -o build/plugin.moc
 
     # Compile
     echo "  Compiling..."
     $CXX -std=c++17 -fPIC -shared -O2 \
+        -DMODERNRECLOCK_RELEASE -DQT_NO_DEBUG_OUTPUT -DQT_NO_INFO_OUTPUT \
+        -Wl,--no-undefined \
         -I build \
         $qt6_cflags $fc_cflags \
         src/plugin.cpp \
@@ -180,11 +184,16 @@ try_direct_compile() {
         src/wallpaperconfig.cpp \
         src/logger.cpp \
         src/thememanager.cpp \
+        src/previewrenderer.cpp \
         src/mrtarchive.cpp \
+        src/fonthelper.cpp \
+        src/clockmodel.cpp \
         build/moc_logger.cpp \
         build/moc_thememanager.cpp \
         build/moc_timezonehelper.cpp \
         build/moc_wallpaperhelper.cpp \
+        build/moc_clockmodel.cpp \
+        build/moc_fonthelper.cpp \
         -o build/libmodernreclock_backend.so \
         $qt6_libs $fc_libs -lz 2>&1
 

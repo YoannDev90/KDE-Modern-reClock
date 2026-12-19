@@ -91,7 +91,7 @@ Install directly from the KDE Store in your Plasma desktop:
 ### Quick install (Recommended)
 
 ```bash
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/YoannDev90/KDE-Modern-reClock/main/install-dist.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/YoannDev90/KDE-Modern-reClock/main/install-dist.sh)"
 ```
 
 ### From a release

@@ -36,5 +36,5 @@ These distros are not directly supported by `install-dist.sh`. They may work wit
 
 Or use the one-liner which will attempt the precompiled download as fallback:
 ```bash
-sh -c "$(curl -fsSL https://github.com/YoannDev90/KDE-Modern-reClock/releases/latest/download/install-dist.sh)"
+bash -c "$(curl -fsSL https://github.com/YoannDev90/KDE-Modern-reClock/releases/latest/download/install-dist.sh)"
 ```
