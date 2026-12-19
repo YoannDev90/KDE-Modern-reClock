@@ -32,6 +32,53 @@ quint16 MrtArchive::dosDate()
 
 // ===== READ =====
 
+namespace {
+
+constexpr quint32 kMaxEntryBytes = 64u * 1024u * 1024u;
+
+// Theme archives are user-supplied: never let an entry name escape the
+// directory it is extracted into.
+bool isSafeEntryName(const QString &name)
+{
+    if (name.isEmpty() || name.startsWith(QLatin1Char('/')) || name.contains(QLatin1Char('\\')))
+        return false;
+    return !name.split(QLatin1Char('/')).contains(QStringLiteral(".."));
+}
+
+// Raw deflate payload (method 8): zlib inflate without the zlib/gzip header.
+bool inflateRaw(const QByteArray &input, quint32 expectedSize, QByteArray *out)
+{
+    if (expectedSize > kMaxEntryBytes)
+        return false;
+    if (expectedSize == 0) {
+        out->clear();
+        return true;
+    }
+
+    QByteArray buffer;
+    buffer.resize(static_cast<int>(expectedSize));
+
+    z_stream zs{};
+    if (inflateInit2(&zs, -MAX_WBITS) != Z_OK)
+        return false;
+    zs.next_in = reinterpret_cast<Bytef *>(const_cast<char *>(input.constData()));
+    zs.avail_in = static_cast<uInt>(input.size());
+    zs.next_out = reinterpret_cast<Bytef *>(buffer.data());
+    zs.avail_out = static_cast<uInt>(buffer.size());
+
+    const int rc = inflate(&zs, Z_FINISH);
+    const uLong produced = zs.total_out;
+    inflateEnd(&zs);
+
+    if (rc != Z_STREAM_END || produced != expectedSize)
+        return false;
+
+    *out = buffer;
+    return true;
+}
+
+} // namespace
+
 QList<MrtArchiveEntry> MrtArchive::read(const QString &filePath)
 {
     QList<MrtArchiveEntry> entries;
@@ -42,7 +89,7 @@ QList<MrtArchiveEntry> MrtArchive::read(const QString &filePath)
         return entries;
     }
 
-    QByteArray fullData = file.readAll();
+    const QByteArray fullData = file.readAll();
     file.close();
     qDebug() << "[MRT] read:" << filePath << "size:" << fullData.size();
 
@@ -53,8 +100,8 @@ QList<MrtArchiveEntry> MrtArchive::read(const QString &filePath)
 
     int eocdPos = -1;
     for (int i = fullData.size() - 22; i >= 0; i--) {
-        if (fullData[i]   == 0x50 && fullData[i+1] == 0x4b &&
-            fullData[i+2] == 0x05 && fullData[i+3] == 0x06) {
+        if (fullData[i] == 0x50 && fullData[i + 1] == 0x4b &&
+            fullData[i + 2] == 0x05 && fullData[i + 3] == 0x06) {
             eocdPos = i;
             break;
         }
@@ -64,48 +111,102 @@ QList<MrtArchiveEntry> MrtArchive::read(const QString &filePath)
         return entries;
     }
 
-    quint32 centralDirOffset;
+    quint16 entryCount = 0;
+    quint32 centralDirSize = 0;
+    quint32 centralDirOffset = 0;
+    memcpy(&entryCount, fullData.constData() + eocdPos + 10, 2);
+    memcpy(&centralDirSize, fullData.constData() + eocdPos + 12, 4);
     memcpy(&centralDirOffset, fullData.constData() + eocdPos + 16, 4);
-    qDebug() << "[MRT] EOCD at" << eocdPos << "centralDirOffset:" << centralDirOffset;
+    qDebug() << "[MRT] EOCD at" << eocdPos << "entries:" << entryCount
+             << "centralDir:" << centralDirSize << "@" << centralDirOffset;
 
-    // Walk central directory
+    if (centralDirOffset > static_cast<quint32>(fullData.size())
+        || centralDirSize > static_cast<quint32>(fullData.size()) - centralDirOffset) {
+        qDebug() << "[MRT] central directory out of bounds";
+        return entries;
+    }
+
     int pos = static_cast<int>(centralDirOffset);
-    while (pos + 46 <= fullData.size()) {
-        quint32 sig;
-        memcpy(&sig, fullData.constData() + pos, 4);
-        if (sig != CENTRAL_HEADER_SIG)
+    for (quint16 i = 0; i < entryCount; ++i) {
+        if (pos + 46 > fullData.size()) {
+            qDebug() << "[MRT] truncated central directory";
             break;
+        }
 
-        quint16 nameLen, extraLen, commentLen;
-        memcpy(&nameLen,   fullData.constData() + pos + 28, 2);
-        memcpy(&extraLen,  fullData.constData() + pos + 30, 2);
+        quint32 sig = 0;
+        memcpy(&sig, fullData.constData() + pos, 4);
+        if (sig != CENTRAL_HEADER_SIG) {
+            qDebug() << "[MRT] bad central header signature";
+            break;
+        }
+
+        quint16 method = 0;
+        quint32 crc = 0;
+        quint32 compSize = 0;
+        quint32 uncompSize = 0;
+        quint16 nameLen = 0;
+        quint16 extraLen = 0;
+        quint16 commentLen = 0;
+        quint32 localOffset = 0;
+        memcpy(&method, fullData.constData() + pos + 10, 2);
+        memcpy(&crc, fullData.constData() + pos + 16, 4);
+        memcpy(&compSize, fullData.constData() + pos + 20, 4);
+        memcpy(&uncompSize, fullData.constData() + pos + 24, 4);
+        memcpy(&nameLen, fullData.constData() + pos + 28, 2);
+        memcpy(&extraLen, fullData.constData() + pos + 30, 2);
         memcpy(&commentLen, fullData.constData() + pos + 32, 2);
-
-        quint32 localOffset;
         memcpy(&localOffset, fullData.constData() + pos + 42, 4);
 
-        QString name = QString::fromUtf8(
-            fullData.constData() + pos + 46, nameLen);
-
-        // Read local header to get data size
-        if (localOffset + 30 > static_cast<quint32>(fullData.size()))
+        if (pos + 46 + nameLen + extraLen + commentLen > fullData.size()) {
+            qDebug() << "[MRT] truncated central directory entry";
             break;
-
-        quint16 lNameLen, lExtraLen;
-        quint32 compSize;
-        memcpy(&lNameLen,  fullData.constData() + localOffset + 26, 2);
-        memcpy(&lExtraLen, fullData.constData() + localOffset + 28, 2);
-        memcpy(&compSize,  fullData.constData() + localOffset + 18, 4);
-
-        int dataOffset = static_cast<int>(localOffset + 30 + lNameLen + lExtraLen);
-        if (dataOffset + static_cast<int>(compSize) > fullData.size())
-            break;
-
-        QByteArray data = fullData.mid(dataOffset, static_cast<int>(compSize));
-        entries.append({name, data});
-        qDebug() << "[MRT]   entry:" << name << "size:" << compSize;
-
+        }
+        const QString name = QString::fromUtf8(fullData.constData() + pos + 46, nameLen);
         pos += 46 + nameLen + extraLen + commentLen;
+
+        if (localOffset + 30 > static_cast<quint32>(fullData.size())) {
+            qDebug() << "[MRT] local header out of bounds:" << name;
+            continue;
+        }
+
+        quint16 lNameLen = 0;
+        quint16 lExtraLen = 0;
+        memcpy(&lNameLen, fullData.constData() + localOffset + 26, 2);
+        memcpy(&lExtraLen, fullData.constData() + localOffset + 28, 2);
+        const qint64 dataOffset = static_cast<qint64>(localOffset) + 30 + lNameLen + lExtraLen;
+        if (dataOffset < 0 || dataOffset + compSize > static_cast<qint64>(fullData.size())) {
+            qDebug() << "[MRT] data out of bounds:" << name;
+            continue;
+        }
+
+        // Sizes and CRC come from the central directory: local headers are
+        // zeroed when the writer used a data descriptor (flag bit 3).
+        const QByteArray raw =
+            fullData.mid(static_cast<int>(dataOffset), static_cast<int>(compSize));
+        QByteArray data;
+        if (method == 0) {
+            data = raw;
+        } else if (method == 8) {
+            if (!inflateRaw(raw, uncompSize, &data)) {
+                qDebug() << "[MRT] cannot inflate" << name;
+                continue;
+            }
+        } else {
+            qDebug() << "[MRT] unsupported compression method" << method << "for" << name;
+            continue;
+        }
+
+        if (static_cast<quint32>(data.size()) != uncompSize || crc32(data) != crc) {
+            qDebug() << "[MRT] CRC/size mismatch for" << name << "— skipped";
+            continue;
+        }
+        if (!isSafeEntryName(name)) {
+            qDebug() << "[MRT] unsafe entry name skipped:" << name;
+            continue;
+        }
+
+        entries.append({name, data});
+        qDebug() << "[MRT]   entry:" << name << "size:" << data.size();
     }
 
     qDebug() << "[MRT] read OK:" << entries.size() << "entries";

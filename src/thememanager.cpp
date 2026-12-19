@@ -33,6 +33,23 @@ static const QString INDEX_URL = QStringLiteral(
     "https://raw.githubusercontent.com/YoannDev90/KDE-Modern-reClock/"
     "main/community_themes/themes.json");
 
+// Theme ids come from the remote index or a file name; they end up in cache
+// paths, so keep only characters that cannot traverse directories.
+static QString safeThemeId(const QString &themeId)
+{
+    QString safe = themeId;
+    safe.remove(QRegularExpression(QStringLiteral("[^A-Za-z0-9_-]")));
+    return safe.isEmpty() ? QStringLiteral("theme") : safe;
+}
+
+static bool looksLikeZip(const QByteArray &data)
+{
+    return data.size() > 4 && data.at(0) == 'P' && data.at(1) == 'K'
+        && data.at(2) == 3 && data.at(3) == 4;
+}
+
+static constexpr qint64 kMaxThemeBytes = 64LL * 1024 * 1024;
+
 ThemeManager::ThemeManager(QObject *parent)
     : QObject(parent)
     , m_net(new QNetworkAccessManager(this))
@@ -190,15 +207,19 @@ QString ThemeManager::extractThemeWallpaper(const QString &themePath, const QStr
             continue;
 
         // Sanitize theme id for use in a filename
-        QString safeId = themeId;
-        safeId.remove(QRegularExpression(QStringLiteral("[^A-Za-z0-9_-]")));
-        if (safeId.isEmpty()) safeId = QStringLiteral("theme");
+        const QString safeId = safeThemeId(themeId);
 
         const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)
                             + QStringLiteral("/wallpapers");
         QDir().mkpath(dir);
 
-        const QString ext = entry.name.mid(QStringLiteral("wallpaper.").length());
+        // Only a plain extension is accepted: the suffix comes from the archive.
+        const QString ext = QFileInfo(entry.name).suffix().toLower();
+        static const QRegularExpression extRe(QStringLiteral("^[a-z0-9]{1,8}$"));
+        if (!extRe.match(ext).hasMatch()) {
+            if (m_log) m_log->warn("theme", "invalid wallpaper extension in theme: " + entry.name);
+            return {};
+        }
         const QString dest = dir + QStringLiteral("/") + safeId + QStringLiteral(".") + ext;
 
         QFile out(dest);
@@ -269,7 +290,9 @@ QStringList ThemeManager::installThemeFonts(const QString &themePath)
     for (const auto &entry : entries) {
         if (!entry.name.startsWith(QStringLiteral("fonts/")))
             continue;
-        QString fileName = entry.name.mid(6); // strip "fonts/"
+        const QString fileName = QFileInfo(entry.name).fileName();
+        if (fileName.isEmpty())
+            continue;
         if (!fileName.endsWith(QStringLiteral(".ttf"), Qt::CaseInsensitive) &&
             !fileName.endsWith(QStringLiteral(".otf"), Qt::CaseInsensitive))
             continue;
@@ -332,10 +355,10 @@ void ThemeManager::doFetch(const QUrl &url,
 
     QTimer *timer = new QTimer(reply);
     timer->setSingleShot(true);
-    connect(timer, &QTimer::timeout, reply, [reply, timer, onFailure]() {
+    // abort() emits finished(), where the failure is reported exactly once;
+    // calling onFailure here as well reported every timeout twice.
+    connect(timer, &QTimer::timeout, reply, [reply]() {
         reply->abort();
-        reply->deleteLater();
-        if (onFailure) onFailure();
     });
     timer->start(timeoutMs + 1000); // Slightly longer than transfer timeout
 
@@ -373,7 +396,12 @@ void ThemeManager::downloadTheme(const QString &themeId, const QString &url)
 {
     doFetch(QUrl(url),
         [this, themeId](const QByteArray &data) {
-            QFile file(m_cacheDir + "/themes/" + themeId + ".zip");
+            if (data.size() > kMaxThemeBytes || !looksLikeZip(data)) {
+                if (m_log) m_log->warn("theme", "downloadTheme: response is not a theme archive or is too large");
+                emit themeDownloaded(themeId, false);
+                return;
+            }
+            QFile file(cachedThemePath(themeId));
             if (!file.open(QIODevice::WriteOnly)) {
                 emit themeDownloaded(themeId, false);
                 return;
@@ -400,12 +428,12 @@ void ThemeManager::clearCache()
 
 QString ThemeManager::cachedPreviewPath(const QString &themeId)
 {
-    return m_cacheDir + "/previews/" + themeId + ".png";
+    return m_cacheDir + "/previews/" + safeThemeId(themeId) + ".png";
 }
 
 QString ThemeManager::cachedThemePath(const QString &themeId)
 {
-    return m_cacheDir + "/themes/" + themeId + ".zip";
+    return m_cacheDir + "/themes/" + safeThemeId(themeId) + ".zip";
 }
 
 // ===== PREVIEW GENERATOR =====
