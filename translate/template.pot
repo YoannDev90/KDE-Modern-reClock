@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: modernreclock\n"
 "Report-Msgid-Bugs-To: https://github.com/YoannDev90/KDE-Modern-reClock/issues\n"
-"POT-Creation-Date: 2026-07-06 22:53+0200\n"
+"POT-Creation-Date: 2026-12-19 16:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21,563 +21,27 @@ msgstr ""
 msgid "Appearance"
 msgstr ""
 
-#: contents/config/config.qml contents/ui/configAppearance.qml
+#: contents/config/config.qml contents/ui/configSavedThemesPage.qml
 msgid "Themes"
 msgstr ""
 
-#: contents/config/config.qml
-msgid "Debug"
-msgstr ""
-
-#: contents/ui/configAppearance.qml contents/ui/configThemes.qml
-msgid "Preview"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Adjust settings to generate preview"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Global"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Auto-scale (fitting widget size)"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Alignment:"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "None"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Center"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Center H"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Center V"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Color mode:"
-msgstr ""
-
-#: contents/ui/configAppearance.qml contents/ui/OrderSection.qml
-msgid "Custom"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Follow system theme"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Inverse system theme"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Wallpaper-derived"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Custom: each element has its own color.\\nFollow system theme: text color adapts to desktop theme.\\nInverse: inverted system colors for contrast.\\nWallpaper: text color derived from wallpaper brightness."
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Element spacing:"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Locale Preset:"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "System Default"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "French"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "English (US)"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "English (UK)"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "German"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Spanish"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Italian"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Dutch"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Polish"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Portuguese"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Russian"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Japanese"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Language:"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Date/Time Format:"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Custom Locale:"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "e.g. fr_BE, en_GB, nl_BE"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Date Format:"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "dd MMMM yyyy"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Time Format:"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "HH:mm:ss"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Reset Global Settings"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Restore global settings to defaults"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Element Order"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Use the arrows to reorder elements from top to bottom."
-msgstr ""
-
-#: contents/ui/configAppearance.qml contents/ui/OrderSection.qml
-msgid "Day"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Show day"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
+#: contents/ui/FontComboBox.qml
 msgid "Font:"
 msgstr ""
 
-#: contents/ui/configAppearance.qml
-msgid "Font size:"
+#: contents/ui/OrderSection.qml contents/ui/configAppearance.qml contents/ui/configDayPage.qml
+msgid "Day"
 msgstr ""
 
-#: contents/ui/configAppearance.qml
-msgid "Letter spacing:"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Format:"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Use Qt date formats. For example: dddd = full weekday name, ddd = short weekday name."
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Uppercase"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Bold"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Font color:"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Reset Day Settings"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Restore day settings to defaults"
-msgstr ""
-
-#: contents/ui/configAppearance.qml contents/ui/OrderSection.qml
+#: contents/ui/OrderSection.qml contents/ui/configAppearance.qml contents/ui/configDatePage.qml
 msgid "Date"
 msgstr ""
 
-#: contents/ui/configAppearance.qml
-msgid "Show date"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Use Qt date formats like dd MMM yyyy, MM/dd/yyyy, or dddd d MMMM yyyy."
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Reset Date Settings"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Restore date settings to defaults"
-msgstr ""
-
-#: contents/ui/configAppearance.qml contents/ui/OrderSection.qml
+#: contents/ui/OrderSection.qml contents/ui/configAppearance.qml contents/ui/configTimePage.qml
 msgid "Time"
 msgstr ""
 
-#: contents/ui/configAppearance.qml
-msgid "Show time"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "hh:mm"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Use Qt time formats like hh:mm, hh:mm:ss, or hh:mm AP. Leave empty to use the 12/24-hour setting."
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Use 24-hour format"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Decoration character:"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "A character displayed on both sides of the time. Leave empty to show no decoration."
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Reset Time Settings"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Restore time settings to defaults"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Custom Text"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Show custom text"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Text:"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "e.g. Good Morning, or HH:mm for live time"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Static text, or a Qt date/time format (e.g. dddd, HH:mm, yyyy-MM-dd)"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Interpret as date/time format"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "When enabled, Qt format tokens like dddd or HH:mm are replaced with the current date/time"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Reset Custom Text Settings"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Restore custom text settings to defaults"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Secondary Timezone"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Show secondary timezone"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Timezone:"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Select a timezone or type a custom IANA ID"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Label:"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "e.g. NYC, Tokyo"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Short label displayed before the timezone time. Leave empty for no label."
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Reset Timezone Settings"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Restore timezone settings to defaults"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Save Current Theme"
-msgstr ""
-
-#: contents/ui/configAppearance.qml contents/ui/configThemes.qml
-msgid "Untitled"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Load this theme"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Export this theme"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Delete this theme"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "No saved themes yet."
-msgstr ""
-
-#: contents/ui/configAppearance.qml contents/ui/configThemes.qml contents/ui/ThemeSheets.qml
-msgid "Import Theme"
-msgstr ""
-
-#: contents/ui/configAppearance.qml
-msgid "Advanced: Raw JSON"
-msgstr ""
-
-#: contents/ui/configDebug.qml
-msgid "Copy Debug Info"
-msgstr ""
-
-#: contents/ui/configDebug.qml
-msgid "Copy Log Only"
-msgstr ""
-
-#: contents/ui/configDebug.qml contents/ui/configThemes.qml
-msgid "Refresh"
-msgstr ""
-
-#: contents/ui/configDebug.qml
-msgid "%1 entries"
-msgstr ""
-
-#: contents/ui/configDebug.qml
-msgid "Clear log"
-msgstr ""
-
-#: contents/ui/configDebug.qml
-msgid "Export logs to file"
-msgstr ""
-
-#: contents/ui/configDebug.qml
-msgid "Plasma Shell Logs"
-msgstr ""
-
-#: contents/ui/configDebug.qml
-msgid "Fetch Logs"
-msgstr ""
-
-#: contents/ui/configDebug.qml
-msgid "Loading..."
-msgstr ""
-
-#: contents/ui/configDebug.qml
-msgid "Copy"
-msgstr ""
-
-#: contents/ui/configDebug.qml
-msgid "Click 'Fetch Logs' to load Plasma Shell journal logs."
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Failed to fetch theme index"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Failed to download theme. Check your connection."
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Modern reClock Theme (*.mrt)"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Failed to parse theme file. It may be corrupted."
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Select Font File"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Font files (*.ttf *.otf)"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Theme Preview"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "installed"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "not found"
-msgstr ""
-
-#: contents/ui/configThemes.qml contents/ui/ThemeSheets.qml
-msgid "Export Theme"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Preview generation failed. The .mrt will still be created."
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Give your theme a name and description before exporting."
-msgstr ""
-
-#: contents/ui/configThemes.qml contents/ui/ThemeSheets.qml
-msgid "Name:"
-msgstr ""
-
-#: contents/ui/configThemes.qml contents/ui/ThemeSheets.qml
-msgid "My Theme"
-msgstr ""
-
-#: contents/ui/configThemes.qml contents/ui/ThemeSheets.qml
-msgid "Description:"
-msgstr ""
-
-#: contents/ui/configThemes.qml contents/ui/ThemeSheets.qml
-msgid "Optional description"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Author:"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Your name"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Embedded Fonts"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Add Font..."
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Fonts will be resolved from your system via fontconfig."
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Save Theme As"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Theme Files"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "File:"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Export .mrt..."
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Import .mrt..."
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Fonts:"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Community Themes"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Online:"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Load Themes"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "No themes available yet"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Local Themes"
-msgstr ""
-
-#: contents/ui/configThemes.qml
-msgid "Your saved themes are in the Appearance tab. Export them as .mrt to share with others."
-msgstr ""
-
-#: contents/ui/OrderSection.qml
+#: contents/ui/OrderSection.qml contents/ui/configAppearance.qml
 msgid "Timezone"
 msgstr ""
 
@@ -593,6 +57,22 @@ msgstr ""
 msgid "Save Theme"
 msgstr ""
 
+#: contents/ui/ThemeSheets.qml contents/ui/configThemes.qml
+msgid "Name:"
+msgstr ""
+
+#: contents/ui/ThemeSheets.qml contents/ui/configThemes.qml
+msgid "My Theme"
+msgstr ""
+
+#: contents/ui/ThemeSheets.qml contents/ui/configThemes.qml
+msgid "Description:"
+msgstr ""
+
+#: contents/ui/ThemeSheets.qml contents/ui/configThemes.qml
+msgid "Optional description"
+msgstr ""
+
 #: contents/ui/ThemeSheets.qml
 msgid "Save"
 msgstr ""
@@ -601,12 +81,20 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
+#: contents/ui/ThemeSheets.qml contents/ui/configThemes.qml
+msgid "Export Theme"
+msgstr ""
+
 #: contents/ui/ThemeSheets.qml
 msgid "Copy this JSON to share or back up your theme."
 msgstr ""
 
 #: contents/ui/ThemeSheets.qml
 msgid "Close"
+msgstr ""
+
+#: contents/ui/ThemeSheets.qml contents/ui/configSavedThemesPage.qml contents/ui/configThemes.qml
+msgid "Import Theme"
 msgstr ""
 
 #: contents/ui/ThemeSheets.qml
@@ -639,4 +127,504 @@ msgstr ""
 
 #: contents/ui/ThemeSheets.qml
 msgid "Reset to current"
+msgstr ""
+
+#: contents/ui/configAppearance.qml contents/ui/configPreviewPage.qml
+msgid "Preview"
+msgstr ""
+
+#: contents/ui/configAppearance.qml contents/ui/configGlobalPage.qml
+msgid "Global"
+msgstr ""
+
+#: contents/ui/configAppearance.qml
+msgid "Saved Themes"
+msgstr ""
+
+#: contents/ui/configDatePage.qml contents/ui/configTimezonePage.qml
+msgid "Show date"
+msgstr ""
+
+#: contents/ui/configDatePage.qml contents/ui/configDayPage.qml contents/ui/configTimePage.qml contents/ui/configTimezonePage.qml
+msgid "Font size:"
+msgstr ""
+
+#: contents/ui/configDatePage.qml contents/ui/configDayPage.qml contents/ui/configTimePage.qml contents/ui/configTimezonePage.qml
+msgid "Letter spacing:"
+msgstr ""
+
+#: contents/ui/configDatePage.qml contents/ui/configDayPage.qml contents/ui/configTimePage.qml
+msgid "Format:"
+msgstr ""
+
+#: contents/ui/configDatePage.qml
+msgid "Use Qt date formats like dd MMM yyyy, MM/dd/yyyy, or dddd d MMMM yyyy."
+msgstr ""
+
+#: contents/ui/configDatePage.qml contents/ui/configDayPage.qml
+msgid "Uppercase"
+msgstr ""
+
+#: contents/ui/configDatePage.qml contents/ui/configDayPage.qml contents/ui/configTimePage.qml contents/ui/configTimezonePage.qml
+msgid "Bold"
+msgstr ""
+
+#: contents/ui/configDatePage.qml contents/ui/configDayPage.qml contents/ui/configTimePage.qml contents/ui/configTimezonePage.qml
+msgid "Font color:"
+msgstr ""
+
+#: contents/ui/configDatePage.qml
+msgid "Reset Date Settings"
+msgstr ""
+
+#: contents/ui/configDatePage.qml
+msgid "Restore date settings to defaults"
+msgstr ""
+
+#: contents/ui/configDayPage.qml contents/ui/configTimezonePage.qml
+msgid "Show day"
+msgstr ""
+
+#: contents/ui/configDayPage.qml contents/ui/configTimezonePage.qml
+msgid "Use Qt date formats. For example: dddd = full weekday name, ddd = short weekday name."
+msgstr ""
+
+#: contents/ui/configDayPage.qml
+msgid "Reset Day Settings"
+msgstr ""
+
+#: contents/ui/configDayPage.qml
+msgid "Restore day settings to defaults"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Auto-scale (fitting widget size)"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Alignment:"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "None"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Center"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Center H"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Center V"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Color mode:"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "Custom"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Follow system theme"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Inverse system theme"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Wallpaper-derived"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Custom: each element has its own color.\\nFollow system theme: text color adapts to desktop theme.\\nInverse: inverted system colors for contrast.\\nWallpaper: text color derived from wallpaper brightness."
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Element spacing:"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Locale Preset:"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "System Default"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "French"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "English (US)"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "English (UK)"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "German"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "Spanish"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "Italian"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "Dutch"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "Polish"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "Portuguese"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "Russian"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "Japanese"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Language:"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Date/Time Format:"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Custom Locale:"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "e.g. fr_BE, en_GB, nl_BE"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Date Format:"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "dd MMMM yyyy"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Time Format:"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "HH:mm:ss"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Reset Global Settings"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Restore global settings to defaults"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Element Order"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Use the arrows to reorder elements from top to bottom."
+msgstr ""
+
+#: contents/ui/configPreviewPage.qml
+msgid "C++ plugin not installed"
+msgstr ""
+
+#: contents/ui/configPreviewPage.qml
+msgid "Some features are disabled (timezone, wallpaper detection, preview). Install the plugin to enable them:"
+msgstr ""
+
+#: contents/ui/configPreviewPage.qml
+msgid "Click to copy"
+msgstr ""
+
+#: contents/ui/configPreviewPage.qml
+msgid "Then restart Plasma: plasmashell --replace"
+msgstr ""
+
+#: contents/ui/configPreviewPage.qml
+msgid "Adjust settings to generate preview"
+msgstr ""
+
+#: contents/ui/configSavedThemesPage.qml
+msgid "Save Current Theme"
+msgstr ""
+
+#: contents/ui/configSavedThemesPage.qml contents/ui/configThemes.qml
+msgid "Untitled"
+msgstr ""
+
+#: contents/ui/configSavedThemesPage.qml
+msgid "Load this theme"
+msgstr ""
+
+#: contents/ui/configSavedThemesPage.qml
+msgid "Export this theme"
+msgstr ""
+
+#: contents/ui/configSavedThemesPage.qml
+msgid "Delete this theme"
+msgstr ""
+
+#: contents/ui/configSavedThemesPage.qml
+msgid "No saved themes yet."
+msgstr ""
+
+#: contents/ui/configSavedThemesPage.qml
+msgid "Advanced: Raw JSON"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Failed to fetch theme index"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Failed to download theme. Check your connection."
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Modern reClock Theme (*.zip *.mrt)"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Failed to parse theme file. It may be corrupted."
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Select Font File"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Font files (*.ttf *.otf)"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Theme Preview"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Also apply the theme's wallpaper"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "installed"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "not found"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Preview generation failed. The .zip will still be created."
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Give your theme a name and description before exporting."
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Author:"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Your name"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Embedded Fonts"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Add Font..."
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Fonts will be resolved from your system via fontconfig."
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Save Theme As"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Modern reClock Theme (*.zip)"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Theme Files"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Export .zip..."
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Import .zip..."
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Apply wallpaper"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "When importing a .zip, also set the theme's bundled wallpaper as your desktop background"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Community Themes"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Refresh"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Load Themes"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "No themes available yet"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Local Themes"
+msgstr ""
+
+#: contents/ui/configThemes.qml
+msgid "Your saved themes are in the Appearance tab. Export them as .zip to share with others."
+msgstr ""
+
+#: contents/ui/configTimePage.qml contents/ui/configTimezonePage.qml
+msgid "Show time"
+msgstr ""
+
+#: contents/ui/configTimePage.qml
+msgid "hh:mm"
+msgstr ""
+
+#: contents/ui/configTimePage.qml
+msgid "Use Qt time formats like hh:mm, hh:mm:ss, or hh:mm AP. Leave empty to use the 12/24-hour setting."
+msgstr ""
+
+#: contents/ui/configTimePage.qml
+msgid "Use 24-hour format"
+msgstr ""
+
+#: contents/ui/configTimePage.qml
+msgid "Decoration character:"
+msgstr ""
+
+#: contents/ui/configTimePage.qml
+msgid "A character displayed on both sides of the time. Leave empty to show no decoration."
+msgstr ""
+
+#: contents/ui/configTimePage.qml
+msgid "Reset Time Settings"
+msgstr ""
+
+#: contents/ui/configTimePage.qml
+msgid "Restore time settings to defaults"
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Secondary Timezone"
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Show secondary timezone"
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Timezone:"
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Select a timezone or type a custom IANA ID"
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Label:"
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "e.g. NYC, Tokyo"
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Short label displayed before the timezone time. Leave empty for no label."
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Content"
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Locale:"
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Formatting locale for day and date names in this timezone. Follows the main locale when empty."
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Day format:"
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Uppercase day"
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Date format:"
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Use Qt date formats. For example: dd MMM yyyy = 24 Sep 2026, dddd d MMMM yyyy = Wednesday 24 September 2026."
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Uppercase date"
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Time format:"
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Use Qt time formats, for example: HH:mm = 14:05, h:mm AP = 2:05 PM. Leave empty to match the main clock format."
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Style"
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Reset Timezone Settings"
+msgstr ""
+
+#: contents/ui/configTimezonePage.qml
+msgid "Restore timezone settings to defaults"
 msgstr ""
