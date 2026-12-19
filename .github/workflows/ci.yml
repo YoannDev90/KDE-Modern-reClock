@@ -17,7 +17,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             qt6-declarative-dev-tools qt6-declarative-dev qt6-base-dev qt6-base-dev-tools \
-            gettext libxml2-utils cmake g++ pkg-config libfontconfig1-dev zlib1g-dev
+            gettext libxml2-utils cmake g++ pkg-config libfontconfig1-dev zlib1g-dev \
+            shellcheck
           echo "/usr/lib/qt6/bin" >> "$GITHUB_PATH"
 
       # ── [1] File structure ────────────────────────────────────
@@ -211,12 +212,12 @@ jobs:
           echo "✓ All files use LF line endings" | tee -a "$LOG"
 
       # ── [6] QML syntax ────────────────────────────────────────
-      - name: "[6/10] Validate QML files"
+      - name: "[6/10] Validate QML files and shell scripts"
         run: |
           set -euo pipefail
           LOG="ci-report.txt"
           echo "" >> "$LOG"
-          echo "--- [6/10] Validating QML files ---" | tee -a "$LOG"
+          echo "--- [6/10] Validating QML files and shell scripts ---" | tee -a "$LOG"
 
           # Syntax errors are fatal; unresolved KDE imports are expected on CI
           # (no plasma/Kirigami runtime here) and stay advisory.
@@ -254,15 +255,24 @@ jobs:
           fi
           echo "✓ No duplicate imports" | tee -a "$LOG"
 
+          # Shell scripts: `source-path=SCRIPTDIR` comes from .shellcheckrc so
+          # the distro scripts can follow install-common.sh.
+          if ! shellcheck -x -S style scripts/*.sh ./*.sh translate/*.sh 2>&1 | tee -a "$LOG"; then
+            echo "RESULT=FAIL" >> "$LOG"
+            echo "✗ shellcheck reported issues" | tee -a "$LOG"
+            exit 1
+          fi
+          echo "✓ Shell scripts clean (shellcheck)" | tee -a "$LOG"
+
       # ── [7] C++ build ─────────────────────────────────────────
-      - name: "[7/10] Build C++ plugin"
+      - name: "[7/10] Build C++ plugin and run unit tests"
         run: |
           set -euo pipefail
           LOG="ci-report.txt"
           echo "" >> "$LOG"
-          echo "--- [7/10] Building C++ plugin ---" | tee -a "$LOG"
+          echo "--- [7/10] Building C++ plugin and running unit tests ---" | tee -a "$LOG"
 
-          if ! cmake -S . -B build -DCMAKE_BUILD_TYPE=Release 2>&1 | tee -a "$LOG"; then
+          if ! cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DMODERNRECLOCK_BUILD_TESTS=ON 2>&1 | tee -a "$LOG"; then
             echo "RESULT=FAIL" >> "$LOG"
             echo "✗ cmake configure failed" | tee -a "$LOG"
             exit 1
@@ -274,6 +284,13 @@ jobs:
           fi
           test -f build/libmodernreclock_backend.so
           echo "✓ C++ plugin built" | tee -a "$LOG"
+
+          if ! (cd build && ctest --output-on-failure) 2>&1 | tee -a "$LOG"; then
+            echo "RESULT=FAIL" >> "$LOG"
+            echo "✗ C++ unit tests failed" | tee -a "$LOG"
+            exit 1
+          fi
+          echo "✓ C++ unit tests passed" | tee -a "$LOG"
 
       # ── [8] Translations ──────────────────────────────────────
       - name: "[8/10] Validate & compile translations"
@@ -294,6 +311,24 @@ jobs:
               echo "  ⚠ $po: missing Plural-Forms header" | tee -a "$LOG"
             fi
           done
+
+          # Every catalog is complete; a new UI string must ship translated.
+          UNTRANSLATED=0
+          for po in translate/*.po; do
+            [ -f "$po" ] || continue
+            N=$(msgattrib --untranslated "$po" | grep -c '^msgid "[^"]' || true)
+            if [ "$N" -gt 0 ]; then
+              echo "  ✗ $po: $N untranslated message(s)" | tee -a "$LOG"
+              msgattrib --untranslated "$po" | grep '^msgid "' | tee -a "$LOG"
+              UNTRANSLATED=$((UNTRANSLATED + N))
+            fi
+          done
+          if [ "$UNTRANSLATED" -gt 0 ]; then
+            echo "RESULT=FAIL" >> "$LOG"
+            echo "✗ $UNTRANSLATED untranslated message(s) — translate them in translate/*.po" | tee -a "$LOG"
+            exit 1
+          fi
+          echo "✓ All catalogs fully translated" | tee -a "$LOG"
 
           ./translate/build.sh
           MO_COUNT=$(find contents/locale -name "*.mo" | wc -l)

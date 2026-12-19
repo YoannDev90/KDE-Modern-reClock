@@ -76,7 +76,9 @@ fi
 cd "$TEMP_DIR"
 
 # ---- Run distro script ----
+# The per-distro script is linted and syntax-checked on its own.
 chmod +x "scripts/install-${DISTRO}.sh"
+# shellcheck source=/dev/null
 source "scripts/install-${DISTRO}.sh"
 
 # ---- Cleanup ----

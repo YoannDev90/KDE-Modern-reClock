@@ -91,7 +91,7 @@ PLUGIN_INSTALLED=false
 if command -v cmake &>/dev/null && [ -f "CMakeLists.txt" ]; then
     echo "Building from source..."
     mkdir -p build && cd build
-    if cmake .. -DCMAKE_INSTALL_PREFIX=/usr 2>/dev/null && make -j$(nproc) 2>/dev/null; then
+    if cmake .. -DCMAKE_INSTALL_PREFIX=/usr 2>/dev/null && make -j"$(nproc)" 2>/dev/null; then
         sudo make install 2>/dev/null && PLUGIN_INSTALLED=true
     fi
     cd ..
@@ -179,7 +179,10 @@ if [ "$QMLC_OK" = false ] && [ -n "$QMLCGEN" ]; then
 fi
 if [ "$QMLC_OK" = true ]; then
     echo "QML bytecode ready — first config open will skip QML parsing."
-    ls -lh "$TARGET_DIR"/contents/ui/*.qmlc 2>/dev/null | awk '{print "  " $9 " " $5}'
+    for qmlc in "$TARGET_DIR"/contents/ui/*.qmlc; do
+        [ -e "$qmlc" ] || continue
+        echo "  $(basename "$qmlc") ($(du -h "$qmlc" | cut -f1))"
+    done
 else
     echo "No Qt6 qmlcachegen — runtime QML cache will be used."
 fi

@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 # openSUSE specific install script
 
-PACKAGES_BUILD="gcc-c++ cmake libQt6Core-devel libQt6Qml-devel libQt6Gui-devel libQt6Quick-devel libQt6Network-devel libQt6DBus-devel fontconfig-devel zlib-devel pkg-config"
-PACKAGES_BUILD_NO_CMAKE="gcc-c++ libQt6Core-devel libQt6Qml-devel libQt6Gui-devel libQt6Quick-devel libQt6Network-devel libQt6DBus-devel fontconfig-devel zlib-devel pkg-config"
-
 install_missing_deps() {
     if [ "$ALL_DEPS_OK" = true ]; then return; fi
     echo ""
@@ -19,8 +16,10 @@ install_missing_deps() {
         [ "$HAS_ZLIB" = false ] && pkgs+=" zlib-devel"
         [ "$HAS_CMAKE" = false ] && pkgs+=" cmake"
         pkgs=$(echo "$pkgs" | xargs)
-        if [ -n "$pkgs" ]; then
-            sudo zypper install -y $pkgs
+        local -a pkgs_arr
+        read -r -a pkgs_arr <<< "$pkgs"
+        if [ ${#pkgs_arr[@]} -gt 0 ]; then
+            sudo zypper install -y "${pkgs_arr[@]}"
         fi
     else
         echo "Skipping. Will try to download precompiled plugin."

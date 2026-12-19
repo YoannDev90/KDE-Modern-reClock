@@ -192,7 +192,9 @@ my-theme.zip
 Export from **Themes → Export .zip…** and import with **Import .zip…**.
 Location-specific keys (timezone, locale) are left out of the export so a theme
 can be shared, and a theme that carries a wallpaper can apply it on import if you
-ask for it.
+ask for it. Embedded fonts are installed into the theme cache when you apply the
+theme and registered again on every start, so the widget renders in the theme's
+font after a Plasma restart.
 
 The community gallery is described by
 [`community_themes/themes.json`](community_themes/themes.json) and downloaded on
@@ -240,6 +242,15 @@ This produces `build/libmodernreclock_backend.so`. The plugin id and the version
 are read from `metadata.json`, so nothing else needs editing when the package is
 renamed or bumped.
 
+The unit tests cover the zip reader, the clock formatting and the theme font
+handling; they are off by default because the widget itself only needs the `.so`:
+
+```bash
+cmake -S . -B build -DMODERNRECLOCK_BUILD_TESTS=ON
+cmake --build build --parallel
+(cd build && ctest --output-on-failure)
+```
+
 | Path | Contents |
 |---|---|
 | `contents/ui/` | QML: the widget (`main.qml`), settings pages, theme dialogs |
@@ -250,8 +261,10 @@ renamed or bumped.
 | `translate/` | `.pot` template, `.po` catalogs, merge and build scripts |
 | `community_themes/` | theme index, previews and archives |
 
-CI builds the backend, lints every QML file, validates `metadata.json` and
-`main.xml`, checks that the version matches, and compiles the translations.
+CI builds the backend and runs the unit tests, lints every QML file with
+`qmllint` and every shell script with `shellcheck`, validates `metadata.json` and
+`main.xml`, checks that the version matches, and compiles the translations —
+failing if a catalog has an untranslated string.
 
 ## Troubleshooting
 

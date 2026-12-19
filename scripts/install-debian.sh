@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 # Debian / Ubuntu / Linux Mint / Pop!_OS specific install script
 
-PACKAGES_BUILD="g++ cmake qt6-base-dev qt6-declarative-dev libfontconfig1-dev zlib1g-dev pkg-config"
-PACKAGES_BUILD_NO_CMAKE="g++ qt6-base-dev qt6-declarative-dev libfontconfig1-dev zlib1g-dev pkg-config"
-
 install_missing_deps() {
     if [ "$ALL_DEPS_OK" = true ]; then return; fi
     echo ""
@@ -20,8 +17,10 @@ install_missing_deps() {
         [ "$HAS_ZLIB" = false ] && pkgs+=" zlib1g-dev"
         [ "$HAS_CMAKE" = false ] && pkgs+=" cmake"
         pkgs=$(echo "$pkgs" | xargs)
-        if [ -n "$pkgs" ]; then
-            sudo apt-get install -y $pkgs
+        local -a pkgs_arr
+        read -r -a pkgs_arr <<< "$pkgs"
+        if [ ${#pkgs_arr[@]} -gt 0 ]; then
+            sudo apt-get install -y "${pkgs_arr[@]}"
         fi
     else
         echo "Skipping. Will try to download precompiled plugin."

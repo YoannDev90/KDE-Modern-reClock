@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # Common install logic shared across all distro scripts.
 # Do not run directly — source from install-{distro}.sh after setting:
-#   PACKAGES_BUILD, PACKAGES_BUILD_NO_CMAKE, install_missing_deps()
+#   install_missing_deps()
 
 set -e
 
-REPO_URL="https://github.com/YoannDev90/KDE-Modern-reClock"
 RELEASE_API="https://api.github.com/repos/YoannDev90/KDE-Modern-reClock/releases/latest"
 
 # ---- Helpers ----
@@ -120,11 +119,10 @@ try_cmake_build() {
         return 1
     fi
     echo "Building with cmake..."
-    (
+    if (
         mkdir -p build && cd build
-        cmake .. -DCMAKE_INSTALL_PREFIX=/usr 2>&1 && make -j$(nproc) 2>&1
-    )
-    if [ $? -eq 0 ]; then
+        cmake .. -DCMAKE_INSTALL_PREFIX=/usr 2>&1 && make -j"$(nproc)" 2>&1
+    ); then
         # Copy .so and qmldir directly instead of sudo make install (needs terminal for password)
         # Try without sudo first (dir may exist from previous install), then with sudo
         if cp build/libmodernreclock_backend.so "$PLUGIN_DIR/" 2>/dev/null; then
@@ -155,12 +153,13 @@ try_direct_compile() {
     local plugin_id
     plugin_id=$(sed -n 's/.*"Id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' metadata.json | head -n1)
 
-    # Qt6 flags
-    local qt6_cflags qt6_libs fc_cflags fc_libs
-    qt6_cflags=$(pkg-config --cflags Qt6Core Qt6Qml Qt6Gui Qt6Quick Qt6Network Qt6DBus Qt6Concurrent 2>/dev/null)
-    qt6_libs=$(pkg-config --libs Qt6Core Qt6Qml Qt6Gui Qt6Quick Qt6Network Qt6DBus Qt6Concurrent 2>/dev/null)
-    fc_cflags=$(pkg-config --cflags fontconfig 2>/dev/null)
-    fc_libs=$(pkg-config --libs fontconfig 2>/dev/null)
+    # pkg-config prints flag lists: split them into arrays so the compiler
+    # invocation below does not rely on word splitting.
+    local -a qt6_cflags=() qt6_libs=() fc_cflags=() fc_libs=()
+    read -r -a qt6_cflags <<< "$(pkg-config --cflags Qt6Core Qt6Qml Qt6Gui Qt6Quick Qt6Network Qt6DBus Qt6Concurrent 2>/dev/null)"
+    read -r -a qt6_libs <<< "$(pkg-config --libs Qt6Core Qt6Qml Qt6Gui Qt6Quick Qt6Network Qt6DBus Qt6Concurrent 2>/dev/null)"
+    read -r -a fc_cflags <<< "$(pkg-config --cflags fontconfig 2>/dev/null)"
+    read -r -a fc_libs <<< "$(pkg-config --libs fontconfig 2>/dev/null)"
 
     # Run moc on headers with Q_OBJECT
     echo "  Running moc..."
@@ -175,12 +174,12 @@ try_direct_compile() {
 
     # Compile
     echo "  Compiling..."
-    $CXX -std=c++17 -fPIC -shared -O2 \
+    if ! $CXX -std=c++17 -fPIC -shared -O2 \
         -DMODERNRECLOCK_RELEASE -DQT_NO_DEBUG_OUTPUT -DQT_NO_INFO_OUTPUT \
         -DMODERNRECLOCK_PLUGIN_ID="\"${plugin_id}\"" \
         -Wl,--no-undefined \
         -I build \
-        $qt6_cflags $fc_cflags \
+        "${qt6_cflags[@]}" "${fc_cflags[@]}" \
         src/plugin.cpp \
         src/timezonehelper.cpp \
         src/wallpaperhelper.cpp \
@@ -198,9 +197,7 @@ try_direct_compile() {
         build/moc_clockmodel.cpp \
         build/moc_fonthelper.cpp \
         -o build/libmodernreclock_backend.so \
-        $qt6_libs $fc_libs -lz 2>&1
-
-    if [ $? -ne 0 ]; then
+        "${qt6_libs[@]}" "${fc_libs[@]}" -lz 2>&1; then
         echo "Direct compilation failed."
         return 1
     fi
@@ -234,7 +231,6 @@ try_download_precompiled() {
     check_dep curl
     check_dep unzip
 
-    local arch
     ARCH=$(uname -m)
     LATEST_TAG=$(curl -sf "$RELEASE_API" 2>/dev/null \
         | grep -oP '"tag_name":\s*"\K[^"]+' || echo "")

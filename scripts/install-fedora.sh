@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 # Fedora specific install script
 
-PACKAGES_BUILD="gcc-c++ cmake qt6-qtbase-devel qt6-qtdeclarative-devel fontconfig-devel zlib-devel"
-PACKAGES_BUILD_NO_CMAKE="gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel fontconfig-devel zlib-devel"
-
 install_missing_deps() {
     if [ "$ALL_DEPS_OK" = true ]; then return; fi
     echo ""
@@ -19,8 +16,10 @@ install_missing_deps() {
         [ "$HAS_ZLIB" = false ] && pkgs+=" zlib-devel"
         [ "$HAS_CMAKE" = false ] && pkgs+=" cmake"
         pkgs=$(echo "$pkgs" | xargs)
-        if [ -n "$pkgs" ]; then
-            sudo dnf install -y $pkgs
+        local -a pkgs_arr
+        read -r -a pkgs_arr <<< "$pkgs"
+        if [ ${#pkgs_arr[@]} -gt 0 ]; then
+            sudo dnf install -y "${pkgs_arr[@]}"
         fi
     else
         echo "Skipping. Will try to download precompiled plugin."

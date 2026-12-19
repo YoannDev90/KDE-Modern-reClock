@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 # Arch Linux / CachyOS / Manjaro specific install script
 
-PACKAGES_BUILD="gcc cmake qt6-base qt6-declarative fontconfig zlib pkgconf"
-PACKAGES_BUILD_NO_CMAKE="gcc qt6-base qt6-declarative fontconfig zlib pkgconf"
-
 install_missing_deps() {
     if [ "$ALL_DEPS_OK" = true ]; then return; fi
     echo ""
@@ -19,8 +16,10 @@ install_missing_deps() {
         [ "$HAS_ZLIB" = false ] && pkgs+=" zlib"
         [ "$HAS_CMAKE" = false ] && pkgs+=" cmake"
         pkgs=$(echo "$pkgs" | xargs)  # trim
-        if [ -n "$pkgs" ]; then
-            sudo pacman -S --noconfirm $pkgs
+        local -a pkgs_arr
+        read -r -a pkgs_arr <<< "$pkgs"
+        if [ ${#pkgs_arr[@]} -gt 0 ]; then
+            sudo pacman -S --noconfirm "${pkgs_arr[@]}"
         fi
     else
         echo "Skipping. Will try to download precompiled plugin."

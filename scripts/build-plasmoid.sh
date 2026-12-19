@@ -61,7 +61,7 @@ if [ "$WITH_PLUGIN" = true ]; then
     echo "[2/3] Building C++ plugin..."
     if command -v cmake &>/dev/null && [ -f "CMakeLists.txt" ]; then
         mkdir -p build && cd build
-        if cmake .. -DCMAKE_INSTALL_PREFIX=/usr 2>/dev/null && make -j$(nproc) 2>/dev/null; then
+        if cmake .. -DCMAKE_INSTALL_PREFIX=/usr 2>/dev/null && make -j"$(nproc)" 2>/dev/null; then
             PLUGIN_INSTALLED=true
             echo "  Plugin built: $(pwd)/libmodernreclock_backend.so"
         else
