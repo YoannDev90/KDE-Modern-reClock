@@ -15,33 +15,45 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y qt6-declarative-dev-tools qt6-declarative-dev qt6-base-dev qt6-base-dev-tools gettext libxml2-utils cmake g++
+          sudo apt-get install -y \
+            qt6-declarative-dev-tools qt6-declarative-dev qt6-base-dev qt6-base-dev-tools \
+            gettext libxml2-utils cmake g++ pkg-config libfontconfig1-dev zlib1g-dev
           echo "/usr/lib/qt6/bin" >> "$GITHUB_PATH"
 
       # ── [1] File structure ────────────────────────────────────
       - name: "[1/10] Validate file structure"
         run: |
+          set -euo pipefail
           LOG="ci-report.txt"
-          echo "=== CI VALIDATION REPORT ===" > "$LOG"
-          echo "Date: $(date -u '+%Y-%m-%d %H:%M:%S UTC')" >> "$LOG"
-          echo "Branch: $GITHUB_REF_NAME" >> "$LOG"
-          echo "Commit: $GITHUB_SHA" >> "$LOG"
-          echo "" >> "$LOG"
+          {
+            echo "=== CI VALIDATION REPORT ==="
+            echo "Date: $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+            echo "Branch: $GITHUB_REF_NAME"
+            echo "Commit: $GITHUB_SHA"
+            echo ""
+          } > "$LOG"
           echo "--- [1/10] Validating file structure ---" | tee -a "$LOG"
-          MISSING=0
+
           REQUIRED_FILES=(
             "metadata.json"
             "CMakeLists.txt"
             "LICENSE"
             "contents/ui/main.qml"
             "contents/ui/configAppearance.qml"
-            "contents/ui/configDebug.qml"
+            "contents/ui/configThemes.qml"
+            "contents/ui/configPreviewPage.qml"
+            "contents/ui/configSavedThemesPage.qml"
+            "contents/ui/configGlobalPage.qml"
             "contents/ui/OrderSection.qml"
             "contents/ui/ThemeSheets.qml"
             "contents/config/main.xml"
             "contents/config/config.qml"
             "src/plugin.cpp"
+            "src/clockmodel.cpp"
+            "src/thememanager.cpp"
           )
+
+          MISSING=0
           for f in "${REQUIRED_FILES[@]}"; do
             if [ -f "$f" ]; then
               echo "  ✓ $f" >> "$LOG"
@@ -50,44 +62,50 @@ jobs:
               MISSING=$((MISSING + 1))
             fi
           done
+
           for f in scripts/install-local.sh scripts/build-plasmoid.sh translate/build.sh translate/merge.sh; do
-            if [ -f "$f" ]; then
-              if [ -x "$f" ]; then
-                echo "  ✓ $f (executable)" >> "$LOG"
-              else
-                echo "  ⚠ $f (not executable)" | tee -a "$LOG"
-              fi
+            if [ -f "$f" ] && [ ! -x "$f" ]; then
+              echo "  ✗ NOT EXECUTABLE: $f" | tee -a "$LOG"
+              MISSING=$((MISSING + 1))
             fi
           done
+
           if [ "$MISSING" -gt 0 ]; then
-            echo "  ✗ $MISSING required file(s) missing" | tee -a "$LOG"
             echo "RESULT=FAIL" >> "$LOG"
-          else
-            echo "✓ All required files present" | tee -a "$LOG"
+            echo "✗ $MISSING file check(s) failed" | tee -a "$LOG"
+            exit 1
           fi
+          echo "✓ All required files present" | tee -a "$LOG"
 
       # ── [2] KCFG XML validation ──────────────────────────────
       - name: "[2/10] Validate main.xml (KCFG)"
         run: |
+          set -euo pipefail
           LOG="ci-report.txt"
           echo "" >> "$LOG"
           echo "--- [2/10] Validating main.xml ---" | tee -a "$LOG"
-          if xmllint --noout contents/config/main.xml 2>&1; then
-            echo "✓ main.xml is valid XML" | tee -a "$LOG"
-          else
-            echo "✗ main.xml is INVALID" | tee -a "$LOG"
-            xmllint --noout contents/config/main.xml 2>&1 | tee -a "$LOG"
+
+          if ! xmllint --noout contents/config/main.xml; then
             echo "RESULT=FAIL" >> "$LOG"
+            echo "✗ main.xml is INVALID" | tee -a "$LOG"
+            exit 1
           fi
-          python3 -c "
-          import xml.etree.ElementTree as ET, sys
+          echo "✓ main.xml is valid XML" | tee -a "$LOG"
+
+          python3 - << 'PYEOF' 2>&1 | tee -a "$LOG"
+          import sys
+          import xml.etree.ElementTree as ET
+
           tree = ET.parse('contents/config/main.xml')
           root = tree.getroot()
           ns = {'kcfg': 'http://www.kde.org/standards/kcfg/1.0'}
           groups = root.findall('kcfg:group', ns)
           if not groups:
-              print('  ✗ No <group> found'); sys.exit(1)
+              print('  ✗ No <group> found')
+              sys.exit(1)
+
           entries = 0
+          errors = 0
           for g in groups:
               for e in g.findall('kcfg:entry', ns):
                   name = e.get('name', '???')
@@ -98,18 +116,22 @@ jobs:
                   if d is not None and etype == 'String':
                       has_default = True
                   if not has_default:
-                      print(f'  ⚠ \"{name}\" ({etype}) has no default')
+                      print(f'  ✗ "{name}" ({etype}) has no default')
+                      errors += 1
                   entries += 1
-          print(f'✓ {len(groups)} group(s), {entries} entry(ies) validated')
-          " 2>&1 | tee -a "$LOG"
+
+          print(f'{len(groups)} group(s), {entries} entry(ies) validated')
+          sys.exit(1 if errors else 0)
+          PYEOF
 
       # ── [3] metadata.json ─────────────────────────────────────
       - name: "[3/10] Validate metadata.json"
         run: |
+          set -euo pipefail
           LOG="ci-report.txt"
           echo "" >> "$LOG"
           echo "--- [3/10] Validating metadata.json ---" | tee -a "$LOG"
-          python3 << 'PYEOF' 2>&1 | tee -a "$LOG"
+          python3 - << 'PYEOF' 2>&1 | tee -a "$LOG"
           import json, sys
           with open("metadata.json") as f:
               data = json.load(f)
@@ -140,14 +162,13 @@ jobs:
           if errors:
               for e in errors: print(f"  ✗ {e}")
               sys.exit(1)
-          else:
-              print("✓ metadata.json schema OK")
+          print("✓ metadata.json schema OK")
           PYEOF
-          if [ $? -ne 0 ]; then echo "RESULT=FAIL" >> "$LOG"; fi
 
       # ── [4] Version consistency ───────────────────────────────
       - name: "[4/10] Check version consistency"
         run: |
+          set -euo pipefail
           LOG="ci-report.txt"
           echo "" >> "$LOG"
           echo "--- [4/10] Checking version consistency ---" | tee -a "$LOG"
@@ -155,16 +176,17 @@ jobs:
           CMAKE_VER=$(grep -oP 'project\(modernreclock\s+VERSION\s+\K[0-9]+\.[0-9]+\.[0-9]+' CMakeLists.txt)
           echo "  metadata.json: $META_VER" | tee -a "$LOG"
           echo "  CMakeLists.txt: $CMAKE_VER" | tee -a "$LOG"
-          if [ "$META_VER" = "$CMAKE_VER" ]; then
-            echo "✓ Versions match" | tee -a "$LOG"
-          else
-            echo "✗ VERSION MISMATCH" | tee -a "$LOG"
+          if [ "$META_VER" != "$CMAKE_VER" ]; then
             echo "RESULT=FAIL" >> "$LOG"
+            echo "✗ VERSION MISMATCH" | tee -a "$LOG"
+            exit 1
           fi
+          echo "✓ Versions match" | tee -a "$LOG"
 
       # ── [5] Encoding & line endings ───────────────────────────
       - name: "[5/10] Check encoding and line endings"
         run: |
+          set -euo pipefail
           LOG="ci-report.txt"
           echo "" >> "$LOG"
           echo "--- [5/10] Checking encoding & line endings ---" | tee -a "$LOG"
@@ -176,138 +198,154 @@ jobs:
             fi
           done < <(find . -type f \( -name "*.qml" -o -name "*.xml" -o -name "*.json" -o -name "*.po" -o -name "*.cpp" -o -name "*.h" \) -not -path './.git/*' -print0)
           if [ "$CRLF_COUNT" -gt 0 ]; then
-            echo "✗ $CRLF_COUNT file(s) have CRLF" | tee -a "$LOG"
             echo "RESULT=FAIL" >> "$LOG"
-          else
-            echo "✓ All files use LF line endings" | tee -a "$LOG"
+            echo "✗ $CRLF_COUNT file(s) have CRLF" | tee -a "$LOG"
+            exit 1
           fi
+          echo "✓ All files use LF line endings" | tee -a "$LOG"
 
       # ── [6] QML syntax ────────────────────────────────────────
       - name: "[6/10] Validate QML files"
         run: |
+          set -euo pipefail
           LOG="ci-report.txt"
           echo "" >> "$LOG"
           echo "--- [6/10] Validating QML files ---" | tee -a "$LOG"
-          WARNINGS=0
-          if command -v qmllint &>/dev/null; then
-            for qml in contents/ui/*.qml contents/config/*.qml; do
-              [ -f "$qml" ] || continue
-              RAW=$(qmllint "$qml" 2>&1) || true
-              # Strip import-path noise (expected on CI without full Qt6 QML runtime)
-              REAL=$(echo "$RAW" | grep -vE "Failed to|import|importing|Builtins|jsroot|qrc\)|Are your import|Import paths|^---$|^Warning:|Warnings occurred" | sed '/^$/d') || true
-              if [ -n "$REAL" ]; then
-                echo "  ⚠ $qml" | tee -a "$LOG"
-                echo "$REAL" | head -20 | tee -a "$LOG"
-                WARNINGS=$((WARNINGS + 1))
-              else
-                echo "  ✓ $qml (no syntax errors)" >> "$LOG"
-              fi
-            done
-            echo "  QML: $WARNINGS file(s) with warnings" | tee -a "$LOG"
-          else
-            echo "  ⚠ qmllint not found — skipping" | tee -a "$LOG"
+
+          # Syntax errors are fatal; unresolved KDE imports are expected on CI
+          # (no plasma/Kirigami runtime here) and stay advisory.
+          SYNTAX_ERRORS=0
+          for qml in contents/ui/*.qml contents/config/*.qml; do
+            [ -f "$qml" ] || continue
+            RAW=$(qmllint "$qml" 2>&1) || true
+            ERR=$(echo "$RAW" | grep -iE "syntax error|expected token|unexpected token" || true)
+            if [ -n "$ERR" ]; then
+              echo "  ✗ $qml" | tee -a "$LOG"
+              echo "$ERR" | head -20 | tee -a "$LOG"
+              SYNTAX_ERRORS=$((SYNTAX_ERRORS + 1))
+            fi
+          done
+          if [ "$SYNTAX_ERRORS" -gt 0 ]; then
+            echo "RESULT=FAIL" >> "$LOG"
+            echo "✗ $SYNTAX_ERRORS QML file(s) with syntax errors" | tee -a "$LOG"
+            exit 1
           fi
+          echo "✓ No QML syntax errors" | tee -a "$LOG"
+
           DUPES=0
           for qml in contents/ui/*.qml contents/config/*.qml; do
             [ -f "$qml" ] || continue
             DUPS=$(grep -h '^import ' "$qml" 2>/dev/null | sort | uniq -d)
             if [ -n "$DUPS" ]; then
-              echo "  ⚠ Duplicate imports in $qml:" | tee -a "$LOG"
+              echo "  ✗ Duplicate imports in $qml:" | tee -a "$LOG"
               echo "$DUPS" | tee -a "$LOG"
               DUPES=$((DUPES + 1))
             fi
           done
-          if [ "$DUPES" -eq 0 ]; then
-            echo "  ✓ No duplicate imports" >> "$LOG"
+          if [ "$DUPES" -gt 0 ]; then
+            echo "RESULT=FAIL" >> "$LOG"
+            exit 1
           fi
+          echo "✓ No duplicate imports" | tee -a "$LOG"
 
-      # ── [7] C++ compilation ───────────────────────────────────
-      - name: "[7/10] Validate C++ plugin"
+      # ── [7] C++ build ─────────────────────────────────────────
+      - name: "[7/10] Build C++ plugin"
         run: |
+          set -euo pipefail
           LOG="ci-report.txt"
           echo "" >> "$LOG"
-          echo "--- [7/10] Validating C++ plugin ---" | tee -a "$LOG"
-          if [ ! -f src/plugin.cpp ]; then
-            echo "  \u26a0 src/plugin.cpp not found" | tee -a "$LOG"
-          else
-            g++ -std=c++17 -fsyntax-only \
-              -I/usr/include/x86_64-linux-gnu/qt6 \
-              -I/usr/include/x86_64-linux-gnu/qt6/QtCore \
-              -I/usr/include/x86_64-linux-gnu/qt6/QtQml \
-              -I/usr/include/x86_64-linux-gnu/qt6/QtQml/private \
-              -I/usr/include/KF6/CoreAddons \
-              src/plugin.cpp 2>&1 | tee -a "$LOG" || true
-            echo "  ✓ C++ syntax check done" | tee -a "$LOG"
+          echo "--- [7/10] Building C++ plugin ---" | tee -a "$LOG"
+
+          if ! cmake -S . -B build -DCMAKE_BUILD_TYPE=Release 2>&1 | tee -a "$LOG"; then
+            echo "RESULT=FAIL" >> "$LOG"
+            echo "✗ cmake configure failed" | tee -a "$LOG"
+            exit 1
           fi
+          if ! cmake --build build --parallel "$(nproc)" 2>&1 | tee -a "$LOG"; then
+            echo "RESULT=FAIL" >> "$LOG"
+            echo "✗ C++ build failed" | tee -a "$LOG"
+            exit 1
+          fi
+          test -f build/libmodernreclock_backend.so
+          echo "✓ C++ plugin built" | tee -a "$LOG"
 
       # ── [8] Translations ──────────────────────────────────────
       - name: "[8/10] Validate & compile translations"
         run: |
+          set -euo pipefail
           LOG="ci-report.txt"
           echo "" >> "$LOG"
           echo "--- [8/10] Validating translations ---" | tee -a "$LOG"
-          PO_ERRORS=0
+
           for po in translate/*.po; do
             [ -f "$po" ] || continue
-            OUTPUT=$(msgfmt --check "$po" -o /dev/null 2>&1) || true
-            if [ -z "$OUTPUT" ]; then
-              echo "  ✓ $po" >> "$LOG"
-            else
-              echo "  ✗ $po" | tee -a "$LOG"
-              echo "$OUTPUT" | tee -a "$LOG"
-              PO_ERRORS=$((PO_ERRORS + 1))
+            if ! msgfmt --check "$po" -o /dev/null; then
+              echo "RESULT=FAIL" >> "$LOG"
+              echo "✗ $po is invalid" | tee -a "$LOG"
+              exit 1
             fi
-            HAS_PLURAL=$(grep -c "Plural-Forms:" "$po" 2>/dev/null) || true
-            if [ "$HAS_PLURAL" -eq 0 ]; then
+            if ! grep -q "Plural-Forms:" "$po"; then
               echo "  ⚠ $po: missing Plural-Forms header" | tee -a "$LOG"
             fi
           done
-          chmod +x translate/build.sh
-          BUILD_OUTPUT=$(./translate/build.sh 2>&1) || true
-          if echo "$BUILD_OUTPUT" | grep -qi "error"; then
-            echo "  ✗ Translation compilation FAILED" | tee -a "$LOG"
-            echo "$BUILD_OUTPUT" | tee -a "$LOG"
-          else
-            MO_COUNT=$(find contents/locale -name "*.mo" 2>/dev/null | wc -l)
-            echo "  ✓ Translations compiled ($MO_COUNT .mo files)" | tee -a "$LOG"
+
+          ./translate/build.sh
+          MO_COUNT=$(find contents/locale -name "*.mo" | wc -l)
+          echo "✓ Translations compiled ($MO_COUNT .mo files)" | tee -a "$LOG"
+
+          # Committed .mo files must match the .po sources
+          if ! git diff --quiet -- contents/locale; then
+            echo "RESULT=FAIL" >> "$LOG"
+            echo "✗ contents/locale/*.mo are stale — run translate/build.sh and commit the result" | tee -a "$LOG"
+            git --no-pager diff --stat -- contents/locale | tee -a "$LOG"
+            exit 1
           fi
+          echo "✓ Committed .mo files match the .po sources" | tee -a "$LOG"
 
       # ── [9] Build package ─────────────────────────────────────
       - name: "[9/10] Build plasmoid package"
         run: |
+          set -euo pipefail
           LOG="ci-report.txt"
           echo "" >> "$LOG"
           echo "--- [9/10] Building plasmoid package ---" | tee -a "$LOG"
+
           rm -f /tmp/test-build.plasmoid
+          # Same exclusions as .github/workflows/release-plasmoid.yml so the
+          # check covers the artifact that actually ships.
           zip -r /tmp/test-build.plasmoid . \
-            -x ".git/*" ".github/*" "translate/*" "assets/*" \
-            "install-*.sh" "README.md" "LICENSE" "ci-report.txt" \
-            >/dev/null 2>&1
-          if [ -f /tmp/test-build.plasmoid ]; then
-            SIZE=$(stat -c%s /tmp/test-build.plasmoid)
-            SIZE_KB=$((SIZE / 1024))
-            FILE_COUNT=$(zipinfo -1 /tmp/test-build.plasmoid | wc -l)
-            echo "✓ Package built: ${SIZE_KB}KB, $FILE_COUNT files" | tee -a "$LOG"
-            if [ "$SIZE" -gt 5242880 ]; then
-              echo "  ⚠ Package >5MB — check for bundled assets" | tee -a "$LOG"
-            fi
-          else
-            echo "✗ Build FAILED" | tee -a "$LOG"
+            -x "community_themes/*" "translate/*" "assets/*" ".git/*" ".github/*" \
+               "README.md" "LICENSE" "install-*.sh" "CMakeLists.txt" "src/*" \
+               "build/*" "bin/*" "plugin-artifacts/*" "*.plasmoid" >/dev/null
+
+          SIZE=$(stat -c%s /tmp/test-build.plasmoid)
+          SIZE_KB=$((SIZE / 1024))
+          FILE_COUNT=$(zipinfo -1 /tmp/test-build.plasmoid | wc -l)
+          echo "  Package: ${SIZE_KB}KB, $FILE_COUNT files" | tee -a "$LOG"
+
+          if [ "$SIZE" -gt 5242880 ]; then
             echo "RESULT=FAIL" >> "$LOG"
+            echo "✗ Package >5MB — check for bundled assets" | tee -a "$LOG"
+            exit 1
           fi
+          echo "✓ Package built" | tee -a "$LOG"
 
       # ── [10] Final report ─────────────────────────────────────
       - name: "[10/10] Final report"
         if: always()
         run: |
+          set -uo pipefail
           LOG="ci-report.txt"
+          [ -f "$LOG" ] || LOG=/dev/null
           echo "" >> "$LOG"
           echo "========================================" >> "$LOG"
           if grep -q "RESULT=FAIL" "$LOG"; then
             echo "OVERALL: ✗ FAILED" | tee -a "$LOG"
-          else
-            echo "OVERALL: ✓ ALL CHECKS PASSED" | tee -a "$LOG"
+            echo "========================================" >> "$LOG"
+            cat "$LOG"
+            exit 1
           fi
+          echo "OVERALL: ✓ ALL CHECKS PASSED" | tee -a "$LOG"
           echo "========================================" >> "$LOG"
           echo "" >> "$LOG"
           cat "$LOG"
