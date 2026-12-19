@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: modernreclock\n"
 "Report-Msgid-Bugs-To: https://github.com/YoannDev90/KDE-Modern-reClock/issues\n"
-"POT-Creation-Date: 2026-12-19 16:22+0000\n"
+"POT-Creation-Date: 2026-12-19 16:35+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -197,6 +197,22 @@ msgstr ""
 msgid "Restore day settings to defaults"
 msgstr ""
 
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "Custom"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Follow system theme"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Inverse system theme"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Wallpaper-derived"
+msgstr ""
+
 #: contents/ui/configGlobalPage.qml
 msgid "Auto-scale (fitting widget size)"
 msgstr ""
@@ -225,22 +241,6 @@ msgstr ""
 msgid "Color mode:"
 msgstr ""
 
-#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
-msgid "Custom"
-msgstr ""
-
-#: contents/ui/configGlobalPage.qml
-msgid "Follow system theme"
-msgstr ""
-
-#: contents/ui/configGlobalPage.qml
-msgid "Inverse system theme"
-msgstr ""
-
-#: contents/ui/configGlobalPage.qml
-msgid "Wallpaper-derived"
-msgstr ""
-
 #: contents/ui/configGlobalPage.qml
 msgid ""
 "Custom: each element has its own color.\n"
@@ -251,6 +251,14 @@ msgstr ""
 
 #: contents/ui/configGlobalPage.qml
 msgid "Element spacing:"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "Timezone:"
+msgstr ""
+
+#: contents/ui/configGlobalPage.qml
+msgid "Timezone for the main clock. Leave empty to follow the system timezone."
 msgstr ""
 
 #: contents/ui/configGlobalPage.qml
@@ -559,10 +567,6 @@ msgstr ""
 
 #: contents/ui/configTimezonePage.qml
 msgid "Show secondary timezone"
-msgstr ""
-
-#: contents/ui/configTimezonePage.qml
-msgid "Timezone:"
 msgstr ""
 
 #: contents/ui/configTimezonePage.qml

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: modernreclock\n"
 "Report-Msgid-Bugs-To: https://github.com/YoannDev90/KDE-Modern-reClock/issues\n"
-"POT-Creation-Date: 2026-12-19 16:22+0000\n"
+"POT-Creation-Date: 2026-12-19 16:35+0000\n"
 "PO-Revision-Date: 2026-06-10 12:00+0200\n"
 "Last-Translator: yoanndev@outlook.fr\n"
 "Language-Team: Spanish <traduc@traduc.org>\n"
@@ -196,6 +196,22 @@ msgstr "Restablecer ajustes del día"
 msgid "Restore day settings to defaults"
 msgstr "Restaurar los ajustes del día a los valores predeterminados"
 
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "Custom"
+msgstr "Personalizado"
+
+#: contents/ui/configGlobalPage.qml
+msgid "Follow system theme"
+msgstr "Seguir el tema del sistema"
+
+#: contents/ui/configGlobalPage.qml
+msgid "Inverse system theme"
+msgstr "Tema del sistema invertido"
+
+#: contents/ui/configGlobalPage.qml
+msgid "Wallpaper-derived"
+msgstr "Derivado del fondo"
+
 #: contents/ui/configGlobalPage.qml
 msgid "Auto-scale (fitting widget size)"
 msgstr "Escala automática (ajustar al tamaño del widget)"
@@ -224,22 +240,6 @@ msgstr "Centro vertical"
 msgid "Color mode:"
 msgstr "Modo de color:"
 
-#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
-msgid "Custom"
-msgstr "Personalizado"
-
-#: contents/ui/configGlobalPage.qml
-msgid "Follow system theme"
-msgstr "Seguir el tema del sistema"
-
-#: contents/ui/configGlobalPage.qml
-msgid "Inverse system theme"
-msgstr "Tema del sistema invertido"
-
-#: contents/ui/configGlobalPage.qml
-msgid "Wallpaper-derived"
-msgstr "Derivado del fondo"
-
 #: contents/ui/configGlobalPage.qml
 msgid ""
 "Custom: each element has its own color.\n"
@@ -255,6 +255,14 @@ msgstr ""
 #: contents/ui/configGlobalPage.qml
 msgid "Element spacing:"
 msgstr "Espaciado entre elementos:"
+
+#: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
+msgid "Timezone:"
+msgstr "Zona horaria:"
+
+#: contents/ui/configGlobalPage.qml
+msgid "Timezone for the main clock. Leave empty to follow the system timezone."
+msgstr "Zona horaria del reloj principal. Déjalo vacío para seguir la zona horaria del sistema."
 
 #: contents/ui/configGlobalPage.qml
 msgid "Locale Preset:"
@@ -563,10 +571,6 @@ msgstr "Zona horaria secundaria"
 #: contents/ui/configTimezonePage.qml
 msgid "Show secondary timezone"
 msgstr "Mostrar zona horaria secundaria"
-
-#: contents/ui/configTimezonePage.qml
-msgid "Timezone:"
-msgstr "Zona horaria:"
 
 #: contents/ui/configTimezonePage.qml
 msgid "Select a timezone or type a custom IANA ID"
