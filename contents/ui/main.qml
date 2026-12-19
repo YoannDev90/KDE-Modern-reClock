@@ -59,8 +59,9 @@ PlasmoidItem {
             timezoneDateFormat: c.timezone_date_format,
             uppercaseTimezoneDate: c.timezone_uppercase_date,
             showTimezoneTime: c.timezone_show_time,
-            timezoneLocale: c.timezone_locale,
-            customDate: c.custom_preview_date
+            timezoneLocale: c.timezone_locale
+            // custom_preview_date is a KCM preview-only setting: forwarding it
+            // froze the widget's clock on the chosen preview date.
         });
     }
 
