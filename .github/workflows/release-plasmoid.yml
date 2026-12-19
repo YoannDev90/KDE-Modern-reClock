@@ -202,7 +202,7 @@ jobs:
             ```
             Panel variant ("Modern reClock Taskbar"):
             ```bash
-            sh -c "$(curl -fsSL https://github.com/YoannDev90/KDE-Modern-reClock/releases/download/v${{ steps.get_version.outputs.version }}/install-dist.sh)" sh --taskbar
+            bash -c "$(curl -fsSL https://github.com/YoannDev90/KDE-Modern-reClock/releases/download/v${{ steps.get_version.outputs.version }}/install-dist.sh)" _ --taskbar
             ```
 
             #### Manual install
