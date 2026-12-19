@@ -307,20 +307,25 @@ QString ClockModel::currentTimeFormat() const {
     return h24 ? QStringLiteral("HH:mm") : QStringLiteral("hh:mm AP");
 }
 
-QString ClockModel::timezoneTimeFormat() const {
-    QString custom = m_cfg.value("timezoneFormat").toString().trimmed();
-    if (!custom.isEmpty())
-        return custom;
-    // Legacy fallback (pre timezone_format key): mirror the main clock without
-    // seconds. Drop the seconds field with its separator and the zone suffix,
-    // but keep an AM/PM marker: "hh:mm:ss AP" -> "hh:mm AP".
-    QString base = currentTimeFormat();
+QString ClockModel::stripSecondsAndZone(const QString& format) {
+    QString base = format;
+    // Drop the seconds field with its separator and the zone suffix, but keep
+    // an AM/PM marker: "hh:mm:ss AP" -> "hh:mm AP".
     base.remove(QRegularExpression(QStringLiteral("[:\\s.]*s{1,2}")));
     base.remove(QRegularExpression(QStringLiteral("z{1,3}")));
     base.remove(QRegularExpression(QStringLiteral("[:\\s.]+$")));
-    base = base.simplified();
+    return base.simplified();
+}
+
+QString ClockModel::timezoneTimeFormat() const {
+    const QString custom = m_cfg.value("timezoneFormat").toString().trimmed();
+    if (!custom.isEmpty())
+        return custom;
+    // Legacy fallback (pre timezone_format key): mirror the main clock without
+    // seconds.
+    const QString base = stripSecondsAndZone(currentTimeFormat());
     if (base.trimmed().isEmpty())
-        base = m_cfg.value("use24HourFormat").toBool()
+        return m_cfg.value("use24HourFormat").toBool()
             ? QStringLiteral("HH:mm") : QStringLiteral("hh:mm");
     return base;
 }

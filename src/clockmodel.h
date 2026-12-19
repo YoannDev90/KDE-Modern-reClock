@@ -37,6 +37,10 @@ public:
     Q_INVOKABLE void setWallpaperColor(const QColor& color);
     Q_INVOKABLE void refresh();
 
+    /// Drop the seconds field with its separator and any zone suffix, keeping
+    /// an AM/PM marker: "hh:mm:ss AP" -> "hh:mm AP".
+    static QString stripSecondsAndZone(const QString& format);
+
 private:
     struct Element {
         QString type;            // "day" | "date" | "time" | "timezone"

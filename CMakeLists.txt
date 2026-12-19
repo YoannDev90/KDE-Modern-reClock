@@ -94,6 +94,36 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/qmldir
     DESTINATION ${PLUGIN_INSTALL_DIR}
 )
 
+# Unit tests for the pure logic (zip reader, clock formatting). The plugin is a
+# MODULE library, so each test compiles the sources it needs instead of linking
+# against it. Off by default: the widget build only needs the .so.
+option(MODERNRECLOCK_BUILD_TESTS "Build and register the C++ unit tests" OFF)
+if(MODERNRECLOCK_BUILD_TESTS)
+    enable_testing()
+    find_package(Qt6 6.4 REQUIRED COMPONENTS Test)
+
+    add_executable(tst_mrtarchive tests/tst_mrtarchive.cpp src/mrtarchive.cpp)
+    target_include_directories(tst_mrtarchive PRIVATE src)
+    target_link_libraries(tst_mrtarchive PRIVATE Qt6::Core Qt6::Test ZLIB::ZLIB)
+    add_test(NAME mrtarchive COMMAND tst_mrtarchive)
+
+    add_executable(tst_clockmodel tests/tst_clockmodel.cpp src/clockmodel.cpp)
+    target_include_directories(tst_clockmodel PRIVATE src)
+    target_link_libraries(tst_clockmodel PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
+    add_test(NAME clockmodel COMMAND tst_clockmodel)
+
+    add_executable(tst_thememanager tests/tst_thememanager.cpp
+        src/thememanager.cpp src/mrtarchive.cpp src/logger.cpp src/previewrenderer.cpp)
+    target_include_directories(tst_thememanager PRIVATE src ${FONTCONFIG_INCLUDE_DIRS})
+    target_compile_definitions(tst_thememanager PRIVATE
+        MODERNRECLOCK_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+        MODERNRECLOCK_PLUGIN_ID="${MODERNRECLOCK_PLUGIN_ID}")
+    target_link_libraries(tst_thememanager PRIVATE
+        Qt6::Gui Qt6::Network Qt6::DBus Qt6::Concurrent Qt6::Test
+        ${FONTCONFIG_LIBRARIES} ZLIB::ZLIB)
+    add_test(NAME thememanager COMMAND tst_thememanager)
+endif()
+
 # Precompile plasmoid QML to bytecode (.qmlc) so the QML engine skips parsing
 # on first load. Outputs are written next to the sources in contents/ui/ —
 # the install scripts / kpackagetool6 ship them alongside the .qml files.
