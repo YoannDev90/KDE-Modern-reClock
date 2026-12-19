@@ -152,6 +152,9 @@ try_direct_compile() {
     echo "Building directly with $CXX (no cmake)..."
     mkdir -p build
 
+    local plugin_id
+    plugin_id=$(sed -n 's/.*"Id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' metadata.json | head -n1)
+
     # Qt6 flags
     local qt6_cflags qt6_libs fc_cflags fc_libs
     qt6_cflags=$(pkg-config --cflags Qt6Core Qt6Qml Qt6Gui Qt6Quick Qt6Network Qt6DBus Qt6Concurrent 2>/dev/null)
@@ -174,13 +177,13 @@ try_direct_compile() {
     echo "  Compiling..."
     $CXX -std=c++17 -fPIC -shared -O2 \
         -DMODERNRECLOCK_RELEASE -DQT_NO_DEBUG_OUTPUT -DQT_NO_INFO_OUTPUT \
+        -DMODERNRECLOCK_PLUGIN_ID="\"${plugin_id}\"" \
         -Wl,--no-undefined \
         -I build \
         $qt6_cflags $fc_cflags \
         src/plugin.cpp \
         src/timezonehelper.cpp \
         src/wallpaperhelper.cpp \
-        src/wallpaperimageprovider.cpp \
         src/wallpaperconfig.cpp \
         src/logger.cpp \
         src/thememanager.cpp \

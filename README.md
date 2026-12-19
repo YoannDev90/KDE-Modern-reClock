@@ -105,38 +105,40 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/YoannDev90/KDE-Modern-re
 
 > **Note**: The `.plasmoid` includes the x86_64 C++ plugin. After install, if features like timezone or wallpaper detection are disabled, open the widget config and follow the instructions to copy the plugin to the QML directory.
 
-> **C++ plugins**: The install script will try to build all C++ plugins (timezone, wallpaper, and logger) from source. If cmake/KF6-dev are not installed, it will automatically download precompiled binaries for your architecture from the release.
+> **C++ plugins**: The install script builds the C++ backend (clock engine, theme manager, fonts, preview renderer) from source. If cmake or the Qt6 headers are missing, it falls back to the precompiled binary for your architecture from the release.
 
 ### Offline install (no internet required)
 
 1. Download from the release:
-   - `com.github.yoanndev90.modernreclock-VERSION.plasmoid`
-   - `modernreclock-plugins-VERSION-ARCH.zip` (matching your architecture)
-2. Extract the zip, run `install-local.sh` from the extracted folder
+   - `com.github.YoannDev90.modernreclock-VERSION.plasmoid`
+   - `modernreclock-plugins-VERSION-ARCH.zip` (only if you are not on x86_64)
+2. Install the plasmoid:
+   ```bash
+   kpackagetool6 -t Plasma/Applet -i com.github.YoannDev90.modernreclock-VERSION.plasmoid
+   ```
+3. On another architecture, copy `libmodernreclock_backend.so` and `qmldir` from the
+   zip into `~/.local/share/plasma/plasmoids/com.github.YoannDev90.modernreclock/contents/code/`
 
 ### From source (for developers)
 
 ```bash
 git clone https://github.com/YoannDev90/KDE-Modern-reClock
 cd KDE-Modern-reClock
-./install-local.sh
-```
-
-Use `--fr` to restart Plasma automatically:
-```bash
-./install-local.sh --fr
+./scripts/install-local.sh
 ```
 
 ## C++ Plugins
 
-The widget ships three C++ Qt6/QML plugins compiled into a single shared library `libmodernreclock_backend.so`:
+The widget ships a single Qt6/QML plugin library, `libmodernreclock_backend.so`, exposing these types:
 
 | Plugin | Namespace | Purpose |
 |--------|-----------|---------|
 | **TimeZoneHelper** | `ModernRecClock.TimeZone` | IANA timezone formatting via `QDateTime::toTimeZone()` |
 | **WallpaperHelper** | `ModernRecClock.Wallpaper` | Desktop wallpaper path detection + brightness + `QFileSystemWatcher` |
 | **WallpaperConfig** | Internal | Shared INI parsing for `plasma-org.kde.plasma.desktop-appletsrc` and `kdeglobals` |
-| **WallpaperImageProvider** | `image://modernreclock/wallpaper` | QQuickImageProvider serving the current wallpaper for the KCM preview |
+| **ThemeManager** | `ModernRecClock.ThemeManager` | Theme import/export, gallery downloads, archive extraction, async preview rendering |
+| **FontHelper** | `ModernRecClock.Fonts` | System font enumeration, bundled font registration |
+| **ClockModel** | `ModernRecClock.ClockModel` | Clock text, element order and per-element style pushed to QML |
 | **Logger** | `ModernRecClock.Log` | Structured logging (info/debug/warn), async journalctl fetch, file export |
 
 ## Supported Architectures

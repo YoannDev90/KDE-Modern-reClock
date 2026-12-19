@@ -106,10 +106,11 @@ if [ "$PLUGIN_INSTALLED" = false ]; then
 fi
 
 if [ "$PLUGIN_INSTALLED" = false ]; then
-    echo "Warning: Could not install C++ plugins. Some features may not work:"
+    echo "Warning: Could not install the C++ backend. Some features may not work:"
     echo "  - Secondary timezone (TimeZoneHelper)"
-    echo "  - Wallpaper detection & preview (WallpaperHelper, WallpaperImageProvider)"
-    echo "  - Logger (structured logging, async log fetch, export)"
+    echo "  - Wallpaper detection & preview (WallpaperHelper, ThemeManager)"
+    echo "  - Themes, bundled fonts and preview rendering"
+    echo "  - Logging (structured logging, async log fetch, export)"
     echo "Install cmake and kf6-devel packages to build from source, or open an issue."
 fi
 

@@ -1,5 +1,13 @@
 cmake_minimum_required(VERSION 3.16)
-project(modernreclock VERSION 3.2.0 LANGUAGES CXX)
+
+# metadata.json is the single source of truth for the plugin id and version.
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/metadata.json" MODERNRECLOCK_METADATA)
+string(REGEX MATCH "\"Id\"[ \t\r\n]*:[ \t\r\n]*\"([^\"]+)\"" _match "${MODERNRECLOCK_METADATA}")
+set(MODERNRECLOCK_PLUGIN_ID "${CMAKE_MATCH_1}")
+string(REGEX MATCH "\"Version\"[ \t\r\n]*:[ \t\r\n]*\"([^\"]+)\"" _match "${MODERNRECLOCK_METADATA}")
+set(MODERNRECLOCK_VERSION "${CMAKE_MATCH_1}")
+
+project(modernreclock VERSION ${MODERNRECLOCK_VERSION} LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -29,7 +37,6 @@ add_library(${PLUGIN_NAME} MODULE
     src/plugin.cpp
     src/timezonehelper.cpp
     src/wallpaperhelper.cpp
-    src/wallpaperimageprovider.cpp
     src/wallpaperconfig.cpp
     src/logger.cpp
     src/thememanager.cpp
@@ -50,6 +57,7 @@ target_link_libraries(${PLUGIN_NAME} PRIVATE
     ZLIB::ZLIB
 )
 target_include_directories(${PLUGIN_NAME} PRIVATE ${FONTCONFIG_INCLUDE_DIRS})
+target_compile_definitions(${PLUGIN_NAME} PRIVATE MODERNRECLOCK_PLUGIN_ID="${MODERNRECLOCK_PLUGIN_ID}")
 
 # Release mode: strip debug/info logs and qDebug noise at compile time
 option(ENABLE_DEBUG_LOGS "Enable debug and info logs (default: OFF for release)" OFF)

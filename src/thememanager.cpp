@@ -258,7 +258,7 @@ void ThemeManager::setDesktopWallpaper(const QString &imagePath)
     // Apply to the desktop containment(s) hosting our widget; all desktops as fallback.
     const QString js = QStringLiteral(
         "(function() {\n"
-        "  var WIDGET = 'com.github.yoanndev90.modernreclock';\n"
+        "  var WIDGET = '" MODERNRECLOCK_PLUGIN_ID "';\n"
         "  var URL = \"%1\";\n"
         "  function apply(d) {\n"
         "    d.wallpaperPlugin = 'org.kde.image';\n"

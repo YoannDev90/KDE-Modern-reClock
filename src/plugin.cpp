@@ -5,7 +5,6 @@
 #include "timezonehelper.h"
 #include "wallpaperhelper.h"
 #include "logger.h"
-#include "wallpaperimageprovider.h"
 #include "thememanager.h"
 #include "fonthelper.h"
 #include "clockmodel.h"
@@ -41,8 +40,6 @@ public:
 
     void initializeEngine(QQmlEngine* engine, const char* uri) override {
         qDebug() << "[ModernRecClock] ModernRecClockPlugin::initializeEngine uri=" << uri << "engine=" << engine;
-        engine->addImageProvider(QStringLiteral("modernreclock"), new WallpaperImageProvider());
-        qDebug() << "[ModernRecClock] Image provider 'modernreclock' registered for engine" << engine;
         // Pre-fetch the (expensive) system font list in the background so the
         // first config-dialog open doesn't pay the fontconfig enumeration cost.
         FontHelper::prefetch();
