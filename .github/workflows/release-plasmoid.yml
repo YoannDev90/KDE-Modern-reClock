@@ -18,10 +18,17 @@ on:
 
 jobs:
   build-plugin:
-    runs-on: ubuntu-latest
+    # Native runners per architecture: emulating arm64 through qemu broke when
+    # ubuntu-latest moved to 26.04, which no longer ships qemu-user-static.
+    runs-on: ${{ matrix.runner }}
     strategy:
+      fail-fast: false
       matrix:
-        arch: [x86_64, aarch64]
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
 
@@ -37,22 +44,15 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
-           sudo apt-get install -y cmake qt6-base-dev qt6-declarative-dev libfontconfig-dev
-          if [[ "${{ matrix.arch }}" == "aarch64" ]]; then
-            # Aarch64 build via Docker (Qt6 cross-compilation is not feasible in CI)
-            sudo apt-get install -y qemu-user-static binfmt-support
-            docker run --rm --platform linux/arm64 -v $(pwd):/src -w /src ubuntu:24.04 bash -c "
-              apt-get update && apt-get install -y cmake g++ qt6-base-dev qt6-declarative-dev libfontconfig-dev &&
-              mkdir -p build && cd build && cmake .. -DCMAKE_INSTALL_PREFIX=/usr && make -j\$(nproc)
-            "
-            cp build/libmodernreclock_backend.so modernreclock-plugins_aarch64.so
-          else
-            mkdir -p build && cd build
-            cmake .. -DCMAKE_INSTALL_PREFIX=/usr
-            make -j$(nproc)
-            cd ..
-            cp build/libmodernreclock_backend.so modernreclock-plugins_x86_64.so
-          fi
+          sudo apt-get install -y cmake qt6-base-dev qt6-declarative-dev libfontconfig1-dev
+
+      - name: Build plugin
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build build --parallel "$(nproc)"
+          cp build/libmodernreclock_backend.so "modernreclock-plugins_${{ matrix.arch }}.so"
 
       - name: Upload plugin artifact
         uses: actions/upload-artifact@v4
@@ -67,6 +67,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The changelog is built from the tag history.
+          fetch-depth: 0
 
       - name: Install dependencies
         run: |
@@ -87,8 +90,8 @@ jobs:
         id: changelog
         run: |
           VERSION=${{ steps.get_version.outputs.version }}
-          # Get commits since last tag
-          PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+          # Commits since the previous tag, not the one being released
+          PREV_TAG=$(git describe --tags --abbrev=0 --exclude "v${VERSION}" 2>/dev/null || echo "")
           if [[ -n "$PREV_TAG" ]]; then
             CHANGES=$(git log "$PREV_TAG..HEAD" --pretty=format:"- %s" --no-merges)
           else
