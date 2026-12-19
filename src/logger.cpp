@@ -122,6 +122,15 @@ void Logger::appendToFile(const QString& line) {
 }
 
 void Logger::log(const QString& category, const QString& level, const QString& message) {
+    // The logger is a QML singleton owned by the GUI thread. Preview rendering
+    // runs in QtConcurrent and logs through it, so bounce those calls back to
+    // the owning thread instead of touching the model from a worker.
+    if (QThread::currentThread() != thread()) {
+        QMetaObject::invokeMethod(this, [this, category, level, message]() {
+            log(category, level, message);
+        }, Qt::QueuedConnection);
+        return;
+    }
     if (!shouldLog(level)) return;
     LogEntry entry;
     entry.timestamp = QDateTime::currentDateTime();

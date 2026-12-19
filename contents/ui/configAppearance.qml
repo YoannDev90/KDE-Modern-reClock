@@ -101,6 +101,9 @@ KCM.SimpleKCM {
     // ===== C++ PREVIEW =====
     readonly property var themeManager: ModernRecClock.ThemeManager ?? null
     property string previewImagePath: ""
+    // The renderer always writes the same file; the revision is appended to
+    // the Image URL so a new render is not served from the URL cache.
+    property int previewRevision: 0
 
     // Bundled fonts are only loaded by FontLoader in the widget's main.qml;
     // the KCM process must load them explicitly or the preview falls back.
@@ -112,6 +115,7 @@ KCM.SimpleKCM {
     Connections {
         target: appearancePage.themeManager
         function onPreviewGenerated(outPath) {
+            appearancePage.previewRevision++;
             appearancePage.previewImagePath = "file://" + outPath;
         }
     }

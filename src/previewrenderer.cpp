@@ -6,15 +6,12 @@
 #include <QFileInfo>
 #include <QFont>
 #include <QFontMetrics>
-#include <QGuiApplication>
 #include <QImage>
 #include <QJsonObject>
 #include <QJsonDocument>
 #include <QLocale>
 #include <QMap>
 #include <QPainter>
-#include <QPalette>
-#include <QPixmap>
 #include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QTimeZone>
@@ -124,14 +121,15 @@ QStringList timezoneSamples(const QDateTime &now, const QJsonObject &cfg, const 
 
 QString writeFallbackPreview(const QString &outPath)
 {
-    QPixmap fb(400, 225);
+    // QImage, not QPixmap: this can run on a QtConcurrent worker thread.
+    QImage fb(400, 225, QImage::Format_ARGB32);
     fb.fill(QColor(42, 42, 50));
     QPainter p(&fb);
     p.setPen(Qt::white);
     p.setFont(QFont(QStringLiteral("sans-serif"), 12));
     p.drawText(fb.rect(), Qt::AlignCenter, QStringLiteral("Preview"));
     p.end();
-    fb.toImage().save(outPath, "PNG");
+    fb.save(outPath, "PNG");
     return outPath;
 }
 
@@ -265,7 +263,7 @@ QString renderPreviewImage(const PreviewParams &p)
 
     QColor themeText = p.themeTextColor;
     if (!themeText.isValid())
-        themeText = QGuiApplication::palette().color(QPalette::WindowText);
+        themeText = QColor(Qt::white);
 
     QColor wallpaperText;
     if (colorMode == QLatin1String("wallpaper"))

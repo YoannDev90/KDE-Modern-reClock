@@ -110,7 +110,9 @@ ColumnLayout {
             id: previewImage
             anchors.fill: parent
             fillMode: Image.PreserveAspectFit
-            source: ctx ? ctx.previewImagePath : ""
+            source: ctx && ctx.previewImagePath
+                    ? ctx.previewImagePath + (ctx.previewRevision > 0 ? "?v=" + ctx.previewRevision : "")
+                    : ""
             onStatusChanged: {
                 if (status === Image.Ready && ctx) ctx.log.info("config", "IMG ready: " + source);
                 else if (status === Image.Error && ctx) ctx.log.warn("config", "IMG ERROR: " + source);
