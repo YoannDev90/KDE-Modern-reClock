@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: modernreclock\n"
 "Report-Msgid-Bugs-To: https://github.com/YoannDev90/KDE-Modern-reClock/issues\n"
-"POT-Creation-Date: 2026-12-19 16:19+0000\n"
+"POT-Creation-Date: 2026-12-19 16:22+0000\n"
 "PO-Revision-Date: 2026-06-10 12:00+0200\n"
 "Last-Translator: yoanndev@outlook.fr\n"
 "Language-Team: German <traduc@traduc.org>\n"
@@ -26,7 +26,7 @@ msgstr "Themen"
 
 #: contents/ui/FontComboBox.qml
 msgid "Font:"
-msgstr ""
+msgstr "Schriftart:"
 
 #: contents/ui/OrderSection.qml contents/ui/configAppearance.qml contents/ui/configDayPage.qml
 msgid "Day"
@@ -42,15 +42,15 @@ msgstr "Uhrzeit"
 
 #: contents/ui/OrderSection.qml contents/ui/configAppearance.qml
 msgid "Timezone"
-msgstr ""
+msgstr "Zeitzone"
 
 #: contents/ui/OrderSection.qml
 msgid "Move up"
-msgstr ""
+msgstr "Nach oben"
 
 #: contents/ui/OrderSection.qml
 msgid "Move down"
-msgstr ""
+msgstr "Nach unten"
 
 #: contents/ui/ThemeSheets.qml
 msgid "Save Theme"
@@ -74,11 +74,11 @@ msgstr "Optionale Beschreibung"
 
 #: contents/ui/ThemeSheets.qml
 msgid "Save"
-msgstr ""
+msgstr "Speichern"
 
 #: contents/ui/ThemeSheets.qml
 msgid "Cancel"
-msgstr ""
+msgstr "Abbrechen"
 
 #: contents/ui/ThemeSheets.qml contents/ui/configThemes.qml
 msgid "Export Theme"
@@ -90,7 +90,7 @@ msgstr "Kopieren Sie dieses JSON, um Ihr Thema zu teilen oder zu sichern."
 
 #: contents/ui/ThemeSheets.qml
 msgid "Close"
-msgstr ""
+msgstr "Schließen"
 
 #: contents/ui/ThemeSheets.qml contents/ui/configSavedThemesPage.qml contents/ui/configThemes.qml
 msgid "Import Theme"
@@ -106,7 +106,7 @@ msgstr "Thema-JSON hier einfügen..."
 
 #: contents/ui/ThemeSheets.qml
 msgid "Import"
-msgstr ""
+msgstr "Importieren"
 
 #: contents/ui/ThemeSheets.qml
 msgid "Invalid JSON: %1"
@@ -134,11 +134,11 @@ msgstr "Vorschau"
 
 #: contents/ui/configAppearance.qml contents/ui/configGlobalPage.qml
 msgid "Global"
-msgstr ""
+msgstr "Allgemein"
 
 #: contents/ui/configAppearance.qml
 msgid "Saved Themes"
-msgstr ""
+msgstr "Gespeicherte Themen"
 
 #: contents/ui/configDatePage.qml contents/ui/configTimezonePage.qml
 msgid "Show date"
@@ -202,47 +202,55 @@ msgstr "Automatische Skalierung (an Widget-Größe anpassen)"
 
 #: contents/ui/configGlobalPage.qml
 msgid "Alignment:"
-msgstr ""
+msgstr "Ausrichtung:"
 
 #: contents/ui/configGlobalPage.qml
 msgid "None"
-msgstr ""
+msgstr "Keine"
 
 #: contents/ui/configGlobalPage.qml
 msgid "Center"
-msgstr ""
+msgstr "Zentriert"
 
 #: contents/ui/configGlobalPage.qml
 msgid "Center H"
-msgstr ""
+msgstr "Horizontal zentriert"
 
 #: contents/ui/configGlobalPage.qml
 msgid "Center V"
-msgstr ""
+msgstr "Vertikal zentriert"
 
 #: contents/ui/configGlobalPage.qml
 msgid "Color mode:"
-msgstr ""
+msgstr "Farbmodus:"
 
 #: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
 msgid "Custom"
-msgstr ""
+msgstr "Benutzerdefiniert"
 
 #: contents/ui/configGlobalPage.qml
 msgid "Follow system theme"
-msgstr ""
+msgstr "Systemthema folgen"
 
 #: contents/ui/configGlobalPage.qml
 msgid "Inverse system theme"
-msgstr ""
+msgstr "Umgekehrtes Systemthema"
 
 #: contents/ui/configGlobalPage.qml
 msgid "Wallpaper-derived"
-msgstr ""
+msgstr "Vom Hintergrundbild abgeleitet"
 
 #: contents/ui/configGlobalPage.qml
-msgid "Custom: each element has its own color.\\nFollow system theme: text color adapts to desktop theme.\\nInverse: inverted system colors for contrast.\\nWallpaper: text color derived from wallpaper brightness."
+msgid ""
+"Custom: each element has its own color.\n"
+"Follow system theme: text color adapts to desktop theme.\n"
+"Inverse: inverted system colors for contrast.\n"
+"Wallpaper: text color derived from wallpaper brightness."
 msgstr ""
+"Benutzerdefiniert: jedes Element hat seine eigene Farbe.\n"
+"Systemthema folgen: Die Textfarbe passt sich dem Thema des Desktops an.\n"
+"Umgekehrt: umgekehrte Systemfarben für mehr Kontrast.\n"
+"Hintergrundbild: Textfarbe aus der Helligkeit des Hintergrundbilds abgeleitet."
 
 #: contents/ui/configGlobalPage.qml
 msgid "Element spacing:"
@@ -250,11 +258,11 @@ msgstr "Elementabstand:"
 
 #: contents/ui/configGlobalPage.qml
 msgid "Locale Preset:"
-msgstr ""
+msgstr "Gebietsschema-Voreinstellung:"
 
 #: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
 msgid "System Default"
-msgstr ""
+msgstr "Systemstandard"
 
 #: contents/ui/configGlobalPage.qml contents/ui/configTimezonePage.qml
 msgid "French"
@@ -302,15 +310,15 @@ msgstr "Japanisch"
 
 #: contents/ui/configGlobalPage.qml
 msgid "Language:"
-msgstr ""
+msgstr "Sprache:"
 
 #: contents/ui/configGlobalPage.qml
 msgid "Date/Time Format:"
-msgstr ""
+msgstr "Datums-/Zeitformat:"
 
 #: contents/ui/configGlobalPage.qml
 msgid "Custom Locale:"
-msgstr ""
+msgstr "Benutzerdefiniertes Gebietsschema:"
 
 #: contents/ui/configGlobalPage.qml
 msgid "e.g. fr_BE, en_GB, nl_BE"
@@ -318,19 +326,19 @@ msgstr "z.B. de_DE, en_GB, fr_BE"
 
 #: contents/ui/configGlobalPage.qml
 msgid "Date Format:"
-msgstr ""
+msgstr "Datumsformat:"
 
 #: contents/ui/configGlobalPage.qml
 msgid "dd MMMM yyyy"
-msgstr ""
+msgstr "dd MMMM yyyy"
 
 #: contents/ui/configGlobalPage.qml
 msgid "Time Format:"
-msgstr ""
+msgstr "Zeitformat:"
 
 #: contents/ui/configGlobalPage.qml
 msgid "HH:mm:ss"
-msgstr ""
+msgstr "HH:mm:ss"
 
 #: contents/ui/configGlobalPage.qml
 msgid "Reset Global Settings"
@@ -350,23 +358,23 @@ msgstr "Verwenden Sie die Pfeile, um Elemente von oben nach unten neu anzuordnen
 
 #: contents/ui/configPreviewPage.qml
 msgid "C++ plugin not installed"
-msgstr ""
+msgstr "C++-Plugin nicht installiert"
 
 #: contents/ui/configPreviewPage.qml
 msgid "Some features are disabled (timezone, wallpaper detection, preview). Install the plugin to enable them:"
-msgstr ""
+msgstr "Einige Funktionen sind deaktiviert (Zeitzone, Hintergrundbilderkennung, Vorschau). Installieren Sie das Plugin, um sie zu aktivieren:"
 
 #: contents/ui/configPreviewPage.qml
 msgid "Click to copy"
-msgstr ""
+msgstr "Zum Kopieren klicken"
 
 #: contents/ui/configPreviewPage.qml
 msgid "Then restart Plasma: plasmashell --replace"
-msgstr ""
+msgstr "Starten Sie dann Plasma neu: plasmashell --replace"
 
 #: contents/ui/configPreviewPage.qml
 msgid "Adjust settings to generate preview"
-msgstr ""
+msgstr "Einstellungen anpassen, um eine Vorschau zu erzeugen"
 
 #: contents/ui/configSavedThemesPage.qml
 msgid "Save Current Theme"
@@ -398,123 +406,123 @@ msgstr "Erweitert: Roher JSON"
 
 #: contents/ui/configThemes.qml
 msgid "Failed to fetch theme index"
-msgstr ""
+msgstr "Themenindex konnte nicht abgerufen werden"
 
 #: contents/ui/configThemes.qml
 msgid "Failed to download theme. Check your connection."
-msgstr ""
+msgstr "Thema konnte nicht heruntergeladen werden. Prüfen Sie Ihre Verbindung."
 
 #: contents/ui/configThemes.qml
 msgid "Modern reClock Theme (*.zip *.mrt)"
-msgstr ""
+msgstr "Modern reClock Thema (*.zip *.mrt)"
 
 #: contents/ui/configThemes.qml
 msgid "Failed to parse theme file. It may be corrupted."
-msgstr ""
+msgstr "Themendatei konnte nicht gelesen werden. Sie ist möglicherweise beschädigt."
 
 #: contents/ui/configThemes.qml
 msgid "Select Font File"
-msgstr ""
+msgstr "Schriftdatei auswählen"
 
 #: contents/ui/configThemes.qml
 msgid "Font files (*.ttf *.otf)"
-msgstr ""
+msgstr "Schriftdateien (*.ttf *.otf)"
 
 #: contents/ui/configThemes.qml
 msgid "Theme Preview"
-msgstr ""
+msgstr "Themenvorschau"
 
 #: contents/ui/configThemes.qml
 msgid "Also apply the theme's wallpaper"
-msgstr ""
+msgstr "Auch das Hintergrundbild des Themas anwenden"
 
 #: contents/ui/configThemes.qml
 msgid "installed"
-msgstr ""
+msgstr "installiert"
 
 #: contents/ui/configThemes.qml
 msgid "not found"
-msgstr ""
+msgstr "nicht gefunden"
 
 #: contents/ui/configThemes.qml
 msgid "Preview generation failed. The .zip will still be created."
-msgstr ""
+msgstr "Vorschau konnte nicht erzeugt werden. Die .zip-Datei wird trotzdem erstellt."
 
 #: contents/ui/configThemes.qml
 msgid "Give your theme a name and description before exporting."
-msgstr ""
+msgstr "Geben Sie Ihrem Thema vor dem Export einen Namen und eine Beschreibung."
 
 #: contents/ui/configThemes.qml
 msgid "Author:"
-msgstr ""
+msgstr "Autor:"
 
 #: contents/ui/configThemes.qml
 msgid "Your name"
-msgstr ""
+msgstr "Ihr Name"
 
 #: contents/ui/configThemes.qml
 msgid "Embedded Fonts"
-msgstr ""
+msgstr "Eingebettete Schriften"
 
 #: contents/ui/configThemes.qml
 msgid "Add Font..."
-msgstr ""
+msgstr "Schrift hinzufügen…"
 
 #: contents/ui/configThemes.qml
 msgid "Fonts will be resolved from your system via fontconfig."
-msgstr ""
+msgstr "Schriften werden über fontconfig aus dem System aufgelöst."
 
 #: contents/ui/configThemes.qml
 msgid "Save Theme As"
-msgstr ""
+msgstr "Thema speichern unter"
 
 #: contents/ui/configThemes.qml
 msgid "Modern reClock Theme (*.zip)"
-msgstr ""
+msgstr "Modern reClock Thema (*.zip)"
 
 #: contents/ui/configThemes.qml
 msgid "Theme Files"
-msgstr ""
+msgstr "Themendateien"
 
 #: contents/ui/configThemes.qml
 msgid "Export .zip..."
-msgstr ""
+msgstr "Als .zip exportieren…"
 
 #: contents/ui/configThemes.qml
 msgid "Import .zip..."
-msgstr ""
+msgstr ".zip importieren…"
 
 #: contents/ui/configThemes.qml
 msgid "Apply wallpaper"
-msgstr ""
+msgstr "Hintergrundbild anwenden"
 
 #: contents/ui/configThemes.qml
 msgid "When importing a .zip, also set the theme's bundled wallpaper as your desktop background"
-msgstr ""
+msgstr "Beim Importieren einer .zip-Datei auch das mitgelieferte Hintergrundbild des Themas als Desktop-Hintergrund setzen"
 
 #: contents/ui/configThemes.qml
 msgid "Community Themes"
-msgstr ""
+msgstr "Community-Themen"
 
 #: contents/ui/configThemes.qml
 msgid "Refresh"
-msgstr ""
+msgstr "Aktualisieren"
 
 #: contents/ui/configThemes.qml
 msgid "Load Themes"
-msgstr ""
+msgstr "Themen laden"
 
 #: contents/ui/configThemes.qml
 msgid "No themes available yet"
-msgstr ""
+msgstr "Noch keine Themen verfügbar"
 
 #: contents/ui/configThemes.qml
 msgid "Local Themes"
-msgstr ""
+msgstr "Lokale Themen"
 
 #: contents/ui/configThemes.qml
 msgid "Your saved themes are in the Appearance tab. Export them as .zip to share with others."
-msgstr ""
+msgstr "Ihre gespeicherten Themen finden Sie in der Registerkarte „Darstellung“. Exportieren Sie sie als .zip, um sie weiterzugeben."
 
 #: contents/ui/configTimePage.qml contents/ui/configTimezonePage.qml
 msgid "Show time"
@@ -522,7 +530,7 @@ msgstr "Uhrzeit anzeigen"
 
 #: contents/ui/configTimePage.qml
 msgid "hh:mm"
-msgstr ""
+msgstr "hh:mm"
 
 #: contents/ui/configTimePage.qml
 msgid "Use Qt time formats like hh:mm, hh:mm:ss, or hh:mm AP. Leave empty to use the 12/24-hour setting."
@@ -578,7 +586,7 @@ msgstr "Kurze Beschriftung vor der Zeitzonenzeit. Leer lassen für keine Beschri
 
 #: contents/ui/configTimezonePage.qml
 msgid "Content"
-msgstr ""
+msgstr "Inhalt"
 
 #: contents/ui/configTimezonePage.qml
 msgid "Locale:"
@@ -586,7 +594,7 @@ msgstr "Spracheinstellung:"
 
 #: contents/ui/configTimezonePage.qml
 msgid "Formatting locale for day and date names in this timezone. Follows the main locale when empty."
-msgstr ""
+msgstr "Gebietsschema für Tages- und Datumsnamen in dieser Zeitzone. Folgt dem Haupt-Gebietsschema, wenn leer."
 
 #: contents/ui/configTimezonePage.qml
 msgid "Day format:"
@@ -594,7 +602,7 @@ msgstr "Tagformat:"
 
 #: contents/ui/configTimezonePage.qml
 msgid "Uppercase day"
-msgstr ""
+msgstr "Wochentag in Großbuchstaben"
 
 #: contents/ui/configTimezonePage.qml
 msgid "Date format:"
@@ -602,11 +610,11 @@ msgstr "Datumsformat:"
 
 #: contents/ui/configTimezonePage.qml
 msgid "Use Qt date formats. For example: dd MMM yyyy = 24 Sep 2026, dddd d MMMM yyyy = Wednesday 24 September 2026."
-msgstr ""
+msgstr "Verwenden Sie Qt-Datumsformate. Beispiel: dd MMM yyyy = 24 Sep 2026, dddd d MMMM yyyy = Mittwoch 24 September 2026."
 
 #: contents/ui/configTimezonePage.qml
 msgid "Uppercase date"
-msgstr ""
+msgstr "Datum in Großbuchstaben"
 
 #: contents/ui/configTimezonePage.qml
 msgid "Time format:"
@@ -614,11 +622,11 @@ msgstr "Zeitformat:"
 
 #: contents/ui/configTimezonePage.qml
 msgid "Use Qt time formats, for example: HH:mm = 14:05, h:mm AP = 2:05 PM. Leave empty to match the main clock format."
-msgstr ""
+msgstr "Verwenden Sie Qt-Zeitformate, zum Beispiel: HH:mm = 14:05, h:mm AP = 2:05 PM. Leer lassen, um das Format der Hauptuhr zu übernehmen."
 
 #: contents/ui/configTimezonePage.qml
 msgid "Style"
-msgstr ""
+msgstr "Stil"
 
 #: contents/ui/configTimezonePage.qml
 msgid "Reset Timezone Settings"

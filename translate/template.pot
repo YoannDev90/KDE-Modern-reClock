@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: modernreclock\n"
 "Report-Msgid-Bugs-To: https://github.com/YoannDev90/KDE-Modern-reClock/issues\n"
-"POT-Creation-Date: 2026-12-19 16:19+0000\n"
+"POT-Creation-Date: 2026-12-19 16:22+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -242,7 +242,11 @@ msgid "Wallpaper-derived"
 msgstr ""
 
 #: contents/ui/configGlobalPage.qml
-msgid "Custom: each element has its own color.\\nFollow system theme: text color adapts to desktop theme.\\nInverse: inverted system colors for contrast.\\nWallpaper: text color derived from wallpaper brightness."
+msgid ""
+"Custom: each element has its own color.\n"
+"Follow system theme: text color adapts to desktop theme.\n"
+"Inverse: inverted system colors for contrast.\n"
+"Wallpaper: text color derived from wallpaper brightness."
 msgstr ""
 
 #: contents/ui/configGlobalPage.qml

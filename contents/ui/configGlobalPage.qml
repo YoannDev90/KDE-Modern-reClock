@@ -72,7 +72,7 @@ ColumnLayout {
                 ctx.cfg_color_mode = v;
                 ctx.refreshPreview();
             }
-            QQC2.ToolTip.text: i18n("Custom: each element has its own color.\\nFollow system theme: text color adapts to desktop theme.\\nInverse: inverted system colors for contrast.\\nWallpaper: text color derived from wallpaper brightness.")
+            QQC2.ToolTip.text: i18n("Custom: each element has its own color.\nFollow system theme: text color adapts to desktop theme.\nInverse: inverted system colors for contrast.\nWallpaper: text color derived from wallpaper brightness.")
             QQC2.ToolTip.visible: hovered
             QQC2.ToolTip.delay: 800
         }

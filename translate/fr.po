@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: modernreclock\n"
 "Report-Msgid-Bugs-To: https://github.com/YoannDev90/KDE-Modern-reClock/issues\n"
-"POT-Creation-Date: 2026-12-19 16:19+0000\n"
+"POT-Creation-Date: 2026-12-19 16:22+0000\n"
 "PO-Revision-Date: 2026-05-04 17:50+0200\n"
 "Last-Translator:  <martin.jcb@proton.me>\n"
 "Language-Team: French <traduc@traduc.org>\n"
@@ -242,8 +242,16 @@ msgid "Wallpaper-derived"
 msgstr "Basé sur le fond d'écran"
 
 #: contents/ui/configGlobalPage.qml
-msgid "Custom: each element has its own color.\\nFollow system theme: text color adapts to desktop theme.\\nInverse: inverted system colors for contrast.\\nWallpaper: text color derived from wallpaper brightness."
-msgstr "Personnalisé : chaque élément a sa propre couleur.\\nSuivre le thème système : la couleur du texte s'adapte au thème du bureau.\\nInverser : couleurs système inversées pour le contraste.\\nFond d'écran : couleur du texte dérivée de la luminosité du fond d'écran."
+msgid ""
+"Custom: each element has its own color.\n"
+"Follow system theme: text color adapts to desktop theme.\n"
+"Inverse: inverted system colors for contrast.\n"
+"Wallpaper: text color derived from wallpaper brightness."
+msgstr ""
+"Personnalisé : chaque élément a sa propre couleur.\n"
+"Suivre le thème du système : la couleur du texte s'adapte au thème du bureau.\n"
+"Inversé : couleurs du système inversées pour plus de contraste.\n"
+"Fond d'écran : couleur du texte dérivée de la luminosité du fond d'écran."
 
 #: contents/ui/configGlobalPage.qml
 msgid "Element spacing:"
@@ -628,6 +636,9 @@ msgstr "Réinitialiser les paramètres du fuseau horaire"
 #: contents/ui/configTimezonePage.qml
 msgid "Restore timezone settings to defaults"
 msgstr "Restaurer les paramètres du fuseau horaire par défaut"
+
+#~ msgid "Custom: each element has its own color.\\nFollow system theme: text color adapts to desktop theme.\\nInverse: inverted system colors for contrast.\\nWallpaper: text color derived from wallpaper brightness."
+#~ msgstr "Personnalisé : chaque élément a sa propre couleur.\\nSuivre le thème système : la couleur du texte s'adapte au thème du bureau.\\nInverser : couleurs système inversées pour le contraste.\\nFond d'écran : couleur du texte dérivée de la luminosité du fond d'écran."
 
 #~ msgid "Debug"
 #~ msgstr "Débogage"
