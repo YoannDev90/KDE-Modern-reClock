@@ -8,9 +8,27 @@ REPO_URL="https://github.com/YoannDev90/KDE-Modern-reClock"
 if [ -z "${BASH_VERSION:-}" ]; then
     echo "This installer must run under bash. Use:" >&2
     echo "  bash -c \"\$(curl -fsSL ${REPO_URL}/releases/latest/download/install-dist.sh)\"" >&2
-    echo "or download it and run: bash install-dist.sh" >&2
+    echo "  bash -c \"\$(curl -fsSL ${REPO_URL}/releases/latest/download/install-dist.sh)\" _ --taskbar" >&2
+    echo "or download it and run: bash install-dist.sh [--taskbar]" >&2
     exit 1
 fi
+
+# ---- Parse args ----
+VARIANT="full"
+for arg in "$@"; do
+    case "$arg" in
+        --taskbar) VARIANT="taskbar" ;;
+        --full)    VARIANT="full" ;;
+        -h|--help)
+            echo "Usage: $0 [--full|--taskbar]"
+            echo ""
+            echo "  --full      Install 'Modern reClock' (desktop widget, default)"
+            echo "  --taskbar   Install 'Modern reClock Taskbar' (panel variant)"
+            exit 0 ;;
+        *) echo "Unknown option: $arg" >&2; exit 1 ;;
+    esac
+done
+export VARIANT
 
 # ---- Detect distro ----
 detect_distro() {
@@ -46,9 +64,15 @@ fi
 echo "Detected: $DISTRO"
 
 # ---- Clone repo ----
+# MODERNRECLOCK_REF pins a branch/tag (used for prereleases, e.g. MODERNRECLOCK_REF=v10.10.11)
 TEMP_DIR=$(mktemp -d)
 echo "--- Downloading Modern reClock ---"
-git clone --depth 1 "$REPO_URL" "$TEMP_DIR"
+if [ -n "${MODERNRECLOCK_REF:-}" ]; then
+    echo "Ref: $MODERNRECLOCK_REF"
+    git clone --depth 1 --branch "$MODERNRECLOCK_REF" "$REPO_URL" "$TEMP_DIR"
+else
+    git clone --depth 1 "$REPO_URL" "$TEMP_DIR"
+fi
 cd "$TEMP_DIR"
 
 # ---- Run distro script ----

@@ -20,14 +20,14 @@ KCM.SimpleKCM {
     readonly property var themeManager: ModernRecClock.ThemeManager ?? null
 
     // ===== Config keys — plain properties (no hidden controls needed) =====
-    property bool cfg_show_day: true
+    property bool cfg_show_day: false
     property bool cfg_show_date: true
     property bool cfg_show_time: true
     property bool cfg_show_timezone: false
 
     property int cfg_day_font_size: 72
-    property int cfg_date_font_size: 19
-    property int cfg_time_font_size: 19
+    property int cfg_date_font_size: 12
+    property int cfg_time_font_size: 12
     property int cfg_timezone_font_size: 19
 
     property int cfg_day_letter_spacing: 17
@@ -62,7 +62,7 @@ KCM.SimpleKCM {
     property bool cfg_uppercase_day: true
     property bool cfg_uppercase_date: true
 
-    property string cfg_fontFamilyDay: "Anurati"
+    property string cfg_fontFamilyDay: "Poppins"
     property string cfg_fontFamilyDate: "Poppins"
     property string cfg_fontFamilyTime: "Poppins"
 
@@ -71,6 +71,7 @@ KCM.SimpleKCM {
     property bool cfg_auto_scale: false
     property string cfg_color_mode: "custom"
     property string cfg_locale: ""
+    property string cfg_clock_timezone: ""
 
     property string cfg_saved_themes: ""
     property string cfg_timezone_id: ""
@@ -83,7 +84,7 @@ KCM.SimpleKCM {
     // Keys excluded from theme export (location-specific or user-specific)
     readonly property var exportExclude: [
         "timezone_id", "timezone_label", "timezone_display_text",
-        "timezone_locale", "locale", "saved_themes"
+        "timezone_locale", "locale", "clock_timezone", "saved_themes"
     ]
 
     function getExportConfig() {

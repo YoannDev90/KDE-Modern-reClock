@@ -46,6 +46,8 @@ jobs:
             "contents/ui/configGlobalPage.qml"
             "contents/ui/OrderSection.qml"
             "contents/ui/ThemeSheets.qml"
+            "contents/ui/ThemeSheetsHost.qml"
+            "contents/ui/Variant.qml"
             "contents/config/main.xml"
             "contents/config/config.qml"
             "src/plugin.cpp"
@@ -62,8 +64,8 @@ jobs:
               MISSING=$((MISSING + 1))
             fi
           done
-
-          for f in scripts/install-local.sh scripts/build-plasmoid.sh translate/build.sh translate/merge.sh; do
+          for f in scripts/install-local.sh scripts/build-plasmoid.sh scripts/stage-variant.sh \
+                   translate/build.sh translate/merge.sh; do
             if [ -f "$f" ] && [ ! -x "$f" ]; then
               echo "  ✗ NOT EXECUTABLE: $f" | tee -a "$LOG"
               MISSING=$((MISSING + 1))
@@ -306,33 +308,93 @@ jobs:
           fi
           echo "✓ Committed .mo files match the .po sources" | tee -a "$LOG"
 
-      # ── [9] Build package ─────────────────────────────────────
-      - name: "[9/10] Build plasmoid package"
+      # ── [9] Build packages (full + taskbar) ───────────────────
+      - name: "[9/10] Build plasmoid packages"
         run: |
           set -euo pipefail
           LOG="ci-report.txt"
           echo "" >> "$LOG"
-          echo "--- [9/10] Building plasmoid package ---" | tee -a "$LOG"
+          echo "--- [9/10] Building plasmoid packages (full + taskbar) ---" | tee -a "$LOG"
 
-          rm -f /tmp/test-build.plasmoid
-          # Same exclusions as .github/workflows/release-plasmoid.yml so the
-          # check covers the artifact that actually ships.
-          zip -r /tmp/test-build.plasmoid . \
-            -x "community_themes/*" "translate/*" "assets/*" ".git/*" ".github/*" \
-               "README.md" "LICENSE" "install-*.sh" "CMakeLists.txt" "src/*" \
-               "build/*" "bin/*" "plugin-artifacts/*" "*.plasmoid" >/dev/null
+          FULL_ID=$(python3 -c "import json; print(json.load(open('metadata.json'))['KPlugin']['Id'])")
+          VERSION=$(python3 -c "import json; print(json.load(open('metadata.json'))['KPlugin']['Version'])")
+          OUT=/tmp/ci-build
+          rm -rf "$OUT"
+          mkdir -p "$OUT"
+          FAIL=0
 
-          SIZE=$(stat -c%s /tmp/test-build.plasmoid)
-          SIZE_KB=$((SIZE / 1024))
-          FILE_COUNT=$(zipinfo -1 /tmp/test-build.plasmoid | wc -l)
-          echo "  Package: ${SIZE_KB}KB, $FILE_COUNT files" | tee -a "$LOG"
+          build_variant() {
+            if bash scripts/build-plasmoid.sh --without-plugin "--$1" --output="$OUT" >/dev/null; then
+              echo "  ✓ $1 package built" | tee -a "$LOG"
+            else
+              echo "  ✗ $1 build failed" | tee -a "$LOG"
+              FAIL=1
+            fi
+          }
+          build_variant full
+          build_variant taskbar
 
-          if [ "$SIZE" -gt 5242880 ]; then
+          FULL_ZIP="$OUT/$FULL_ID-$VERSION.plasmoid"
+          TB_ZIP="$OUT/$FULL_ID.taskbar-$VERSION.plasmoid"
+
+          for zip in "$FULL_ZIP" "$TB_ZIP"; do
+            if [ -f "$zip" ]; then
+              SIZE=$(stat -c%s "$zip")
+              echo "  $(basename "$zip"): $((SIZE / 1024))KB, $(zipinfo -1 "$zip" | wc -l) files" | tee -a "$LOG"
+              if [ "$SIZE" -gt 5242880 ]; then
+                echo "  ✗ $(basename "$zip") is over 5MB — check for bundled assets" | tee -a "$LOG"
+                FAIL=1
+              fi
+            else
+              echo "  ✗ missing artifact: $zip" | tee -a "$LOG"
+              FAIL=1
+            fi
+          done
+
+          # The desktop package keeps the theme pages …
+          if [ -f "$FULL_ZIP" ] && ! zipinfo -1 "$FULL_ZIP" | grep -q "contents/ui/ThemeSheets.qml"; then
+            echo "  ✗ full package is missing contents/ui/ThemeSheets.qml" | tee -a "$LOG"
+            FAIL=1
+          fi
+
+          # … the taskbar package must have dropped them and been re-stamped.
+          if [ -f "$TB_ZIP" ]; then
+            for f in contents/ui/ThemeSheets.qml contents/ui/ThemeSheetsHost.qml \
+                     contents/ui/configPreviewPage.qml contents/ui/configSavedThemesPage.qml \
+                     contents/ui/configThemes.qml; do
+              if zipinfo -1 "$TB_ZIP" | grep -q "$f"; then
+                echo "  ✗ taskbar package still contains $f" | tee -a "$LOG"
+                FAIL=1
+              fi
+            done
+            if ! unzip -p "$TB_ZIP" metadata.json | grep -qF "\"Id\": \"$FULL_ID.taskbar\""; then
+              echo "  ✗ taskbar metadata Id not stamped" | tee -a "$LOG"
+              FAIL=1
+            fi
+            if ! unzip -p "$TB_ZIP" contents/ui/Variant.qml | grep -q "taskbar: true"; then
+              echo "  ✗ taskbar Variant flag not set" | tee -a "$LOG"
+              FAIL=1
+            fi
+            if unzip -p "$TB_ZIP" contents/config/config.qml | grep -q "configThemes"; then
+              echo "  ✗ taskbar config.qml still references configThemes" | tee -a "$LOG"
+              FAIL=1
+            fi
+            if ! unzip -p "$TB_ZIP" contents/config/main.xml | grep -q "<default>18</default>"; then
+              echo "  ✗ taskbar defaults not stamped" | tee -a "$LOG"
+              FAIL=1
+            fi
+            if [ -n "$(zipinfo -1 "$TB_ZIP" | grep "contents/locale/.*\.mo$" | grep -Fv "plasma_applet_$FULL_ID.taskbar.mo" || true)" ]; then
+              echo "  ✗ taskbar catalogs still use the desktop translation domain" | tee -a "$LOG"
+              FAIL=1
+            fi
+          fi
+
+          if [ "$FAIL" -ne 0 ]; then
             echo "RESULT=FAIL" >> "$LOG"
-            echo "✗ Package >5MB — check for bundled assets" | tee -a "$LOG"
+            echo "✗ Package checks failed" | tee -a "$LOG"
             exit 1
           fi
-          echo "✓ Package built" | tee -a "$LOG"
+          echo "✓ Both packages built and checked" | tee -a "$LOG"
 
       # ── [10] Final report ─────────────────────────────────────
       - name: "[10/10] Final report"

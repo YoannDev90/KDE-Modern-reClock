@@ -72,11 +72,21 @@ then tells you which features are switched off.
 
 ## Installation
 
+Two widgets are built from this source tree:
+
+| Variant | Widget id | For |
+|---|---|---|
+| **Modern reClock** | `com.github.YoannDev90.modernreclock` | Desktop — themes, preview, wallpaper colours |
+| **Modern reClock Taskbar** | `com.github.YoannDev90.modernreclock.taskbar` | Panel — compact defaults, no theme pages, native text rendering |
+
+`scripts/stage-variant.sh` derives the panel package from the same sources, so
+both stay in step.
+
 ### From the KDE Store
 
 1. Right-click the desktop or panel → **Add Widgets**
 2. **Get New Widgets…** → **Download New Plasma Widgets**
-3. Search for "Modern reClock" and install
+3. Search for "Modern reClock" — pick "Modern reClock Taskbar" for the panel
 
 ### One-line install
 
@@ -88,13 +98,20 @@ otherwise:
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/YoannDev90/KDE-Modern-reClock/main/install-dist.sh)"
 ```
 
-The script needs bash; started with `sh` it stops and prints the command above.
+Panel variant:
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/YoannDev90/KDE-Modern-reClock/main/install-dist.sh)" _ --taskbar
+```
+
+The script needs bash; started with `sh` it stops and prints these commands.
 
 ### From a release
 
-1. Download `com.github.YoannDev90.modernreclock-VERSION.plasmoid` from the
-   [latest release](https://github.com/YoannDev90/KDE-Modern-reClock/releases/latest)
-2. Install it:
+1. Download from the [latest release](https://github.com/YoannDev90/KDE-Modern-reClock/releases/latest):
+   - `com.github.YoannDev90.modernreclock-VERSION.plasmoid` (desktop)
+   - `com.github.YoannDev90.modernreclock.taskbar-VERSION.plasmoid` (panel)
+2. Install the one you want:
 
    ```bash
    kpackagetool6 -t Plasma/Applet -i com.github.YoannDev90.modernreclock-VERSION.plasmoid
@@ -107,13 +124,12 @@ The script needs bash; started with `sh` it stops and prints the command above.
    systemctl --user restart plasma-plasmashell
    ```
 
-The archive bundles the x86_64 backend. On any other architecture, follow the
-offline steps below.
+Both archives bundle the x86_64 backend. On another architecture, see below.
 
 ### Offline install and other architectures
 
 1. Download from the release:
-   - `com.github.YoannDev90.modernreclock-VERSION.plasmoid`
+   - `com.github.YoannDev90.modernreclock-VERSION.plasmoid` (and/or the `.taskbar.` one)
    - `modernreclock-plugins-VERSION-ARCH.zip` (aarch64)
 2. Install the widget:
 
@@ -121,7 +137,7 @@ offline steps below.
    kpackagetool6 -t Plasma/Applet -i com.github.YoannDev90.modernreclock-VERSION.plasmoid
    ```
 3. Unzip the plugins archive and copy the library and its `qmldir` into the
-   widget package:
+   widget package — use the `.taskbar` id if you installed the panel variant:
 
    ```bash
    unzip modernreclock-plugins-VERSION-ARCH.zip
@@ -135,7 +151,8 @@ offline steps below.
 ```bash
 git clone https://github.com/YoannDev90/KDE-Modern-reClock
 cd KDE-Modern-reClock
-bash scripts/install-local.sh
+bash scripts/install-local.sh            # desktop widget
+bash scripts/install-local.sh --taskbar  # panel variant
 ```
 
 The script builds the backend with cmake when it can, installs the plasmoid with
@@ -143,10 +160,11 @@ The script builds the backend with cmake when it can, installs the plasmoid with
 plasmashell. `--fr` and `--force-reload` are accepted for compatibility and do
 nothing: the restart is unconditional.
 
-To produce a `.plasmoid` without installing anything:
+To produce packages without installing anything:
 
 ```bash
-bash scripts/build-plasmoid.sh --with-plugin --output=dist
+bash scripts/build-plasmoid.sh --with-plugin --output=dist            # desktop
+bash scripts/build-plasmoid.sh --with-plugin --taskbar --output=dist  # panel
 ```
 
 ### Updating and uninstalling
@@ -154,10 +172,10 @@ bash scripts/build-plasmoid.sh --with-plugin --output=dist
 ```bash
 kpackagetool6 -t Plasma/Applet -u com.github.YoannDev90.modernreclock-VERSION.plasmoid
 kpackagetool6 -t Plasma/Applet -r com.github.YoannDev90.modernreclock
+kpackagetool6 -t Plasma/Applet -r com.github.YoannDev90.modernreclock.taskbar
 ```
 
-Updating from the settings panel or with `-u` keeps your configuration; removing
-the widget drops it.
+Updating with `-u` keeps your configuration; removing the widget drops it.
 
 ## Themes
 

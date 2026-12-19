@@ -18,6 +18,9 @@ PlasmoidItem {
     // All clock logic lives here (timer, formatting, order, colors)
     ModernRecClock.ClockModel { id: clock }
 
+    // Variant flag — stamped to true in the taskbar package
+    Variant { id: variant }
+
     // Theme-derived colors (inverse of the system text color)
     readonly property color themeText: Kirigami.Theme.textColor
     readonly property color themeBg: Qt.rgba(1 - themeText.r, 1 - themeText.g, 1 - themeText.b, 1.0)
@@ -50,6 +53,7 @@ PlasmoidItem {
             uppercaseDay: c.uppercase_day, uppercaseDate: c.uppercase_date,
             locale: c.locale, elementOrder: c.element_order,
             colorMode: c.color_mode, adaptToTheme: c.adapt_to_theme,
+            clockTimezone: c.clock_timezone,
             timezoneId: c.timezone_id, timezoneLabel: c.timezone_label,
             timezoneFormat: c.timezone_format,
             showTimezoneDay: c.timezone_show_day,
@@ -161,7 +165,9 @@ PlasmoidItem {
                     color: model.color
                     anchors.horizontalCenter: parent.horizontalCenter
                     horizontalAlignment: Text.AlignHCenter
-                    renderType: Text.CurveRendering
+                    // CurveRendering (glyph atlas) looks bad on ~10px panel text;
+                    // the taskbar variant rasterizes natively instead.
+                    renderType: variant.taskbar ? Text.NativeRendering : Text.CurveRendering
                 }
             }
         }
