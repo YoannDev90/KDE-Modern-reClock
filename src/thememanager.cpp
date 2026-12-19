@@ -260,6 +260,9 @@ void ThemeManager::setDesktopWallpaper(const QString &imagePath)
     const QString js = QStringLiteral(
         "(function() {\n"
         "  var WIDGET = '" MODERNRECLOCK_PLUGIN_ID "';\n"
+        // One library serves both packages, so accept the taskbar id too but
+        // let an exact match win when both variants are on screen.
+        "  var ALIAS = WIDGET + '.taskbar';\n"
         "  var URL = \"%1\";\n"
         "  function apply(d) {\n"
         "    d.wallpaperPlugin = 'org.kde.image';\n"
@@ -267,13 +270,17 @@ void ThemeManager::setDesktopWallpaper(const QString &imagePath)
         "    d.writeConfig('Image', URL);\n"
         "  }\n"
         "  var targets = [];\n"
+        "  var exact = [];\n"
         "  var ds = desktops();\n"
         "  for (var i = 0; i < ds.length; ++i) {\n"
         "    var ws = ds[i].widgets();\n"
         "    for (var j = 0; j < ws.length; ++j) {\n"
-        "      if (String(ws[j].type) === WIDGET) { targets.push(ds[i]); break; }\n"
+        "      var type = String(ws[j].type);\n"
+        "      if (type === WIDGET) { exact.push(ds[i]); break; }\n"
+        "      if (type === ALIAS) { targets.push(ds[i]); break; }\n"
         "    }\n"
         "  }\n"
+        "  if (exact.length > 0) targets = exact;\n"
         "  if (targets.length === 0) targets = ds;\n"
         "  for (var k = 0; k < targets.length; ++k) apply(targets[k]);\n"
         "})();").arg(urlLiteral);
