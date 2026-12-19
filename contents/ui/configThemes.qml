@@ -114,6 +114,15 @@ KCM.SimpleKCM {
         }
     }
 
+    // A theme may bundle fonts. Install them (and remember them) so the widget,
+    // which renders in plasmashell's process, finds them on its next start.
+    function applyThemeFonts(themePath) {
+        var fonts = themeManager.installThemeFonts(themePath);
+        themeManager.persistActiveFonts(fonts);
+        if (fonts.length > 0)
+            log.info("themes", "Installed " + fonts.length + " theme font(s)");
+    }
+
     // ===== Community gallery state =====
     property var communityThemes: []
     property bool indexLoaded: false
@@ -209,6 +218,7 @@ KCM.SimpleKCM {
                 var jsonStr = themeManager.parseTheme(themePath);
                 if (jsonStr) {
                     themesPage.applyConfig(jsonStr);
+                    themesPage.applyThemeFonts(themePath);
                     if (themesPage.pendingInstallWallpaper && themeManager.hasThemeWallpaper(themePath)) {
                         var wpFile = themeManager.extractThemeWallpaper(themePath, themeId);
                         if (wpFile) {
@@ -251,6 +261,7 @@ KCM.SimpleKCM {
             var jsonStr = themeManager.parseTheme(filePath);
             if (jsonStr) {
                 themesPage.applyConfig(jsonStr);
+                themesPage.applyThemeFonts(filePath);
                 if (themesPage.installImportWallpaper && themeManager.hasThemeWallpaper(filePath)) {
                     var baseName = filePath.split("/").pop().replace(/\.(zip|mrt)$/i, "");
                     var wpFile = themeManager.extractThemeWallpaper(filePath, baseName);

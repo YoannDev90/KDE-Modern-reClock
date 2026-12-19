@@ -64,6 +64,11 @@ ThemeManager::ThemeManager(QObject *parent)
     QDir().mkpath(m_cacheDir + QStringLiteral("/fonts"));
     QDir().mkpath(m_cacheDir + QStringLiteral("/themes"));
     QDir().mkpath(m_cacheDir + QStringLiteral("/previews"));
+
+    // Themes bundle fonts, and the widget renders in plasmashell's process:
+    // the KCM can only install them, so every manager registers the persisted
+    // ones when it starts.
+    restorePersistedFonts();
 }
 
 ThemeManager::~ThemeManager() {}
