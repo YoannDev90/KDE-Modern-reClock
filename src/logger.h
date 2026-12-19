@@ -49,6 +49,10 @@ class Logger : public QObject {
 public:
     explicit Logger(QObject* parent = nullptr);
 
+    /// Process-wide logger. Created on first use and never destroyed, so the
+    /// singleton type and ThemeManager always share the same instance.
+    static Logger* instance();
+
     LogModel* model() const { return m_model; }
     int count() const { return m_model->rowCount(); }
     int maxEntries() const { return m_maxEntries; }

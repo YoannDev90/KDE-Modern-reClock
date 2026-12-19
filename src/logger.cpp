@@ -72,6 +72,11 @@ void LogModel::clear() {
 Logger::Logger(QObject* parent)
     : QObject(parent), m_model(new LogModel(this)) {}
 
+Logger* Logger::instance() {
+    static Logger* logger = new Logger();
+    return logger;
+}
+
 bool Logger::shouldLog(const QString& level) const {
     static const QStringList order = { QStringLiteral("debug"), QStringLiteral("info"), QStringLiteral("warn"), QStringLiteral("error") };
     int msgIdx = order.indexOf(level);

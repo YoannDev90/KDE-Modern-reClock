@@ -14,6 +14,7 @@
 #include <QTimer>
 #include <QScreen>
 #include <QProcess>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMap>
@@ -52,9 +53,12 @@ static constexpr qint64 kMaxThemeBytes = 64LL * 1024 * 1024;
 
 ThemeManager::ThemeManager(QObject *parent)
     : QObject(parent)
+    , m_log(Logger::instance())
     , m_net(new QNetworkAccessManager(this))
 {
-    m_cacheDir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
+    // Shared cache, not per-application: the KCM and the widget run in
+    // different processes with different application names.
+    m_cacheDir = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation)
                  + QStringLiteral("/modernreclock");
     QDir().mkpath(m_cacheDir);
     QDir().mkpath(m_cacheDir + QStringLiteral("/fonts"));
@@ -209,8 +213,8 @@ QString ThemeManager::extractThemeWallpaper(const QString &themePath, const QStr
         // Sanitize theme id for use in a filename
         const QString safeId = safeThemeId(themeId);
 
-        const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)
-                            + QStringLiteral("/wallpapers");
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
+                            + QStringLiteral("/modernreclock/wallpapers");
         QDir().mkpath(dir);
 
         // Only a plain extension is accepted: the suffix comes from the archive.
@@ -246,11 +250,16 @@ void ThemeManager::setDesktopWallpaper(const QString &imagePath)
     }
     const QString fileUrl = QUrl::fromLocalFile(fi.absoluteFilePath()).toString();
 
+    // The URL is embedded in a script that plasmashell evaluates: escape it as
+    // a JSON/JS string literal instead of splicing it between quotes.
+    const QByteArray urlJson = QJsonDocument(QJsonArray{fileUrl}).toJson(QJsonDocument::Compact);
+    const QString urlLiteral = QString::fromUtf8(urlJson.mid(1, urlJson.size() - 2));
+
     // Apply to the desktop containment(s) hosting our widget; all desktops as fallback.
     const QString js = QStringLiteral(
         "(function() {\n"
         "  var WIDGET = 'com.github.yoanndev90.modernreclock';\n"
-        "  var URL = '%1';\n"
+        "  var URL = \"%1\";\n"
         "  function apply(d) {\n"
         "    d.wallpaperPlugin = 'org.kde.image';\n"
         "    d.currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General'];\n"
@@ -266,7 +275,7 @@ void ThemeManager::setDesktopWallpaper(const QString &imagePath)
         "  }\n"
         "  if (targets.length === 0) targets = ds;\n"
         "  for (var k = 0; k < targets.length; ++k) apply(targets[k]);\n"
-        "})();").arg(fileUrl);
+        "})();").arg(urlLiteral);
 
     QDBusMessage msg = QDBusMessage::createMethodCall(
         QStringLiteral("org.kde.plasmashell"), QStringLiteral("/PlasmaShell"),

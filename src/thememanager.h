@@ -19,7 +19,6 @@ public:
     explicit ThemeManager(QObject *parent = nullptr);
     ~ThemeManager();
 
-    void setLogger(Logger *logger) { m_log = logger; }
     QString cacheDir() const;
     QStringList configKeys() const;
 
@@ -68,7 +67,7 @@ signals:
     void previewGenerated(const QString &outPath);
 
 private:
-    Logger *m_log = nullptr;
+    Logger *m_log = nullptr; // set from Logger::instance() in the constructor
     QString m_cacheDir;
     QNetworkAccessManager *m_net;
     bool m_previewBusy = false;

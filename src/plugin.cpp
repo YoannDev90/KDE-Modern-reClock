@@ -13,7 +13,6 @@
 class ModernRecClockPlugin : public QQmlExtensionPlugin {
     Q_OBJECT
     Q_PLUGIN_METADATA(IID "org.qt-project.Qt.QQmlExtensionInterface/1.0")
-    static Logger *s_logger;
 public:
     void registerTypes(const char* uri) override {
         Q_ASSERT(uri == QLatin1String("org.kde.plasma.private.modernreclock"));
@@ -27,14 +26,11 @@ public:
             });
         qmlRegisterSingletonType<Logger>(uri, 1, 0, "Log",
             [](QQmlEngine*, QJSEngine*) -> QObject* {
-                s_logger = new Logger();
-                return s_logger;
+                return Logger::instance();
             });
         qmlRegisterSingletonType<ThemeManager>(uri, 1, 0, "ThemeManager",
             [](QQmlEngine*, QJSEngine*) -> QObject* {
-                ThemeManager *tm = new ThemeManager();
-                if (s_logger) tm->setLogger(s_logger);
-                return tm;
+                return new ThemeManager();
             });
         qmlRegisterSingletonType<FontHelper>(uri, 1, 0, "Fonts",
             [](QQmlEngine*, QJSEngine*) -> QObject* {
@@ -53,6 +49,5 @@ public:
     }
 };
 
-Logger* ModernRecClockPlugin::s_logger = nullptr;
 
 #include "plugin.moc"
