@@ -37,8 +37,8 @@ case "$VARIANT" in
 esac
 [ -n "$DEST" ] || usage
 
-TASKBAR_ID="com.github.yoanndev90.modernreclock.taskbar"
-FULL_ID="com.github.yoanndev90.modernreclock"
+FULL_ID="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["KPlugin"]["Id"])' "$ROOT/metadata.json")"
+TASKBAR_ID="$FULL_ID.taskbar"
 
 mkdir -p "$DEST"
 DEST="$(realpath "$DEST")"
