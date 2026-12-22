@@ -122,6 +122,20 @@ if(MODERNRECLOCK_BUILD_TESTS)
         Qt6::Gui Qt6::Network Qt6::DBus Qt6::Concurrent Qt6::Test
         ${FONTCONFIG_LIBRARIES} ZLIB::ZLIB)
     add_test(NAME thememanager COMMAND tst_thememanager)
+
+    # The QML singleton lifetime test registers the backend the way the plugin
+    # does, so it needs every source the plugin ships.
+    add_executable(tst_qmlsingleton tests/tst_qmlsingleton.cpp
+        src/timezonehelper.cpp src/wallpaperhelper.cpp src/wallpaperconfig.cpp
+        src/logger.cpp src/thememanager.cpp src/previewrenderer.cpp
+        src/mrtarchive.cpp src/fonthelper.cpp src/clockmodel.cpp)
+    target_include_directories(tst_qmlsingleton PRIVATE src ${FONTCONFIG_INCLUDE_DIRS})
+    target_compile_definitions(tst_qmlsingleton PRIVATE
+        MODERNRECLOCK_PLUGIN_ID="${MODERNRECLOCK_PLUGIN_ID}")
+    target_link_libraries(tst_qmlsingleton PRIVATE
+        Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::DBus Qt6::Concurrent Qt6::Test
+        ${FONTCONFIG_LIBRARIES} ZLIB::ZLIB)
+    add_test(NAME qmlsingleton COMMAND tst_qmlsingleton)
 endif()
 
 # Precompile plasmoid QML to bytecode (.qmlc) so the QML engine skips parsing
